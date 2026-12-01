@@ -27,11 +27,13 @@
 #                              fluxer-aio's container port 8080
 
 set -u -o pipefail
+set -f   # no filename globbing: ASA* is a container pattern, not a file pattern
 
 # --- Fixed values (never read from the environment) -----------------------------
 
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-readonly ALLOWED_CONTAINERS="fluxer-aio Caddy Redis"
+# Container names, or patterns like ASA* (every name starting with ASA).
+readonly ALLOWED_CONTAINERS="fluxer-aio Caddy Redis botsu jellyfin ASA* fluxer"
 readonly APPDATA_ROOT=/mnt/user/appdata/fluxer-aio
 readonly HEALTH_CONTAINER=fluxer-aio
 readonly HEALTH_PORT=8080/tcp   # container port; the host port is looked up
@@ -62,11 +64,14 @@ usage() {
 }
 
 allowed_container() {
-    local c
-    for c in $ALLOWED_CONTAINERS; do
-        if [ "$1" = "$c" ]; then
-            return 0
-        fi
+    local pattern
+    for pattern in $ALLOWED_CONTAINERS; do
+        # Unquoted $pattern: ASA* matches every name starting with ASA.
+        case "$1" in
+            $pattern)
+                return 0
+                ;;
+        esac
     done
     return 1
 }
@@ -184,10 +189,10 @@ case "$cmd" in
             refuse "stats takes no arguments"
         fi
 
+        # Running containers whose name is allowed (patterns included).
         running=()
-        for c in $ALLOWED_CONTAINERS; do
-            state="$(docker inspect --format '{{.State.Running}}' "$c" 2>/dev/null)"
-            if [ "$state" = "true" ]; then
+        for c in $(docker ps --format '{{.Names}}'); do
+            if allowed_container "$c"; then
                 running+=("$c")
             fi
         done
