@@ -11,6 +11,21 @@ Legend: `[ ]` pending · `[•]` in progress (list the files it touches) · `[�
 done and verified · `[✗]` dropped (say why) · `[⏳]` waiting on the maintainer
 (live Unraid action or decision).
 
+## Active task — ROADMAP 26: fluxer-aio → official Fluxer image (2026-12-01)
+
+Plan: `docs/fluxer-official-migration.md`. fluxer-aio is off and unused.
+
+- [✓] 1. Plan written (docs/fluxer-official-migration.md; ROADMAP 26, AGENTS,
+  README updated)
+- [⏳] 2. Maintainer decides: fresh start or import; database on the shared
+  PostgreSQL (new DB) or bundled; switch off the release watch schedule now?
+- [ ] 3. Step 0: disable the release watch schedule (after approval)
+- [ ] 4. Step 1: read the release `compose.yaml` + `fluxer.env`, map settings
+- [ ] 5. Step 2: `templates/fluxer.xml` + `docs/fluxer.md`
+- [⏳] 6. Steps 3-5 on Unraid (maintainer): prepare, first start, tests
+- [ ] 7. Step 6: retire fluxer-aio in the repo (after a week)
+- [⏳] 8. Step 7: clean up on Unraid (maintainer, separately confirmed)
+
 ## Active task — ROADMAP 23 part 1: Discord vs hosted Fluxer privacy (2026-11-27)
 
 Research only. Part 1 = Discord's latest policy (effective 2026-12-15) vs

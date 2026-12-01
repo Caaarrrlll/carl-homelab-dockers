@@ -85,6 +85,8 @@ the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets.
   a Postgres server shared with other apps: moving it, nightly backups),
   [`asa-proton-research.md`](docs/asa-proton-research.md) (Wine vs
   GE-Proton for ASA, ROADMAP 14),
+  [`fluxer-official-migration.md`](docs/fluxer-official-migration.md)
+  (fluxer-aio → official Fluxer image, ROADMAP 26),
   [`privacy-comparison.md`](docs/privacy-comparison.md) (Discord vs Fluxer
   vs Stoat, ROADMAP 23), `housekeeping.md` (open checks on the live
   server), `history/`.

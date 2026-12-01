@@ -89,6 +89,9 @@ Supporting files:
 - `docs/asa-proton-research.md` — research for ROADMAP item 14 (Wine vs
   GE-Proton for the ASA server): findings, sources, recommendation. Move it
   to `docs/history/` when item 14 is closed.
+- `docs/fluxer-official-migration.md` — ROADMAP item 26: plan to replace
+  fluxer-aio with Fluxer's official single-container image (upstream dropped
+  the Compose bundle). Working doc; move to `docs/history/` when done.
 - `docs/privacy-comparison.md` — ROADMAP item 23: Discord vs Fluxer vs Stoat
   (hosted; self-hosted later) privacy comparison, from published documents.
 - `docs/housekeeping.md` — open **verification** items on the running system

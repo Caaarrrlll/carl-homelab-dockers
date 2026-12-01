@@ -79,6 +79,10 @@ how-it-works, upgrades, requirements):
   (`secrets.env`, `modes.env`, `VERSION`, backups). Built-in backups
   (`FLUXER_BACKUP_*`). No `rexctl` needed.
 
+**Plan written 2026-12-01:**
+[`docs/fluxer-official-migration.md`](docs/fluxer-official-migration.md)
+(steps, decisions, rollback). Summary below.
+
 Proposed plan (after the maintainer decides):
 
 1. Stop the release watch failing: disable its schedule (or the workflow)
