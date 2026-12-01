@@ -8,13 +8,24 @@ discarded. Code/doc work to do later lives in `ROADMAP.md`.
 
 | # | Item | Status | Notes |
 |---|---|---|---|
-| 2 | Re-check CPU at full player load | **optional** | Idle reference (2026-11-07): ~2.7–2.9% of one core vs ~high-3% pre-NTSYNC. Expect the gap to widen with concurrent player/entity load; compare `docker stats` CPU% and tick responsiveness under a full session. |
 | 3 | Fedora base image re-activation | **parked** | `images/systems/fedora-base` is unused and opt-in in CI (`.github/images.json`: built only when named or its files change). Re-enable when a workload actually needs it (see AGENTS.md note). |
 
 ## Record
 
 When an item is confirmed, note the date and result below (and delete it from
 the table):
+
+- 2026-12-01 — Item 2, CPU under load (closed): Lost Colony shows 3.1–3.4 %
+  in Unraid's Docker tab when idle and has not gone past 4 % while being
+  played (maintainer). Unraid shows % of the **whole** CPU; `docker stats`
+  shows % of **one** core: at the same time it read ~100 % for Lost Colony
+  (about one core, the game's main loop) and ~58 % for Astraeos shortly
+  after its restart. So an idle server uses about one core and play adds
+  little. (The 2026-11-07 "2.7–2.9 % of one core" reference was most likely
+  the Unraid figure, i.e. of the whole CPU.) Memory at the same time:
+  Lost Colony 16.0 GiB, Astraeos 20.4 GiB. Verified on Unraid via read-only
+  access (`stats`). Not tested with a full server of players; reopen if one
+  ever lags.
 
 - 2026-12-01 — Item 6, idle-crash fixes confirmed on Astraeos too (item
   closed): up from 2026-11-27 15:13 UTC to 2026-12-01 16:58 UTC (~98 h) with
