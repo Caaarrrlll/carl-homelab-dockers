@@ -51,6 +51,56 @@ The same sharing also means the servers share:
 
 ## High priority
 
+### 26. fluxer-aio: upstream dropped the Compose bundle, switch to the official image (decide)
+**Status: ⏳ DECISION (added 2026-12-01).** The weekly Fluxer release watch
+failed on 2026-11-30: `https://docs.fluxer.com/compose/latest` now returns
+HTTP 410 with "Fluxer no longer publishes a Docker Compose bundle. Fluxer now
+runs in one container." The last bundle release was 2026.1124.80040; the old
+layout "gets no more releases, and that includes security fixes", so
+fluxer-aio is frozen at its current Fluxer version. The watch fails every
+Monday until this is resolved.
+**Risk: 🟢 Low** while fluxer-aio is unused (maintainer: switched off, not in
+use yet); **🟡 Medium** for the move itself (data import, new template).
+
+What replaced it (Fluxer docs, read 2026-12-01: operator/moving, docker,
+how-it-works, upgrades, requirements):
+
+- Official image `ghcr.io/fluxerapp/fluxer:<version>` (date versions, e.g.
+  2026.1201.31153; release tag `fluxer-release@<version>`; newest via
+  `https://github.com/fluxerapp/fluxer/releases/latest/download/compose.yaml`
+  and `fluxer.env`). amd64 **and arm64**. Runs as UID 65532; health check
+  `fluxerd health`; `GET /_health`.
+- One supervisor (`fluxerd`) runs API, gateway, media proxy, the Rust
+  services, LiveKit, Meilisearch, NATS and Caddy: what fluxer-aio does with
+  s6. PostgreSQL 17 is bundled, or `FLUXER_POSTGRES_URL` for an external one
+  (14+). **No Redis/Valkey needed** (cache in PostgreSQL; `FLUXER_KV_URL`
+  optional). Uploads on the filesystem. Behind our own proxy:
+  `FLUXER_EDGE_MODE=proxy`, plain HTTP on 8080. Data in `/var/lib/fluxer`
+  (`secrets.env`, `modes.env`, `VERSION`, backups). Built-in backups
+  (`FLUXER_BACKUP_*`). No `rexctl` needed.
+
+Proposed plan (after the maintainer decides):
+
+1. Stop the release watch failing: disable its schedule (or the workflow)
+   until step 5.
+2. Write `templates/fluxer.xml` for the official image (proxy mode,
+   external PostgreSQL, data path, voice ports 7881/tcp + 7882/udp, the
+   settings fluxer-aio's template has), with a README section or docs page
+   for setup, backups, updates and rollback (agent-agnostic steps).
+3. Data: fluxer-aio is not in use, so either start fresh, or import the
+   existing database and `secrets.env` (Fluxer's manual import path; check
+   it accepts fluxer-aio's layout: external Postgres, files under `/data`).
+   Keep the old data until the new instance is confirmed.
+4. Retire `images/apps/fluxer-aio`: remove it from `.github/images.json`
+   and the Retag list, delete the release watch, move the image folder's
+   docs to `docs/history/`, update AGENTS/README/HISTORY; leave the Docker
+   Hub tags in place for rollback.
+5. Follow-ups: ROADMAP 19/20/21 (federation, RAM, Pi move: arm64 is now
+   native), 23 part 3 (re-check outside contacts, e.g. the opt-in update
+   check `FLUXER_UPDATE_CHECK`), tracker step 12 (backup retention, now
+   Fluxer's own backups), `docs/shared-postgres.md`.
+
+
 ### 1. A crashed server leaves the container "running" (watchdog, done safely)
 **Status: ⏸️ PARKED (2026-11-17).** Needs proper planning before any code is
 written; that will happen at a later date. Do **not** implement the design
