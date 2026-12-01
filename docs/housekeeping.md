@@ -24,8 +24,9 @@ the table):
   little. (The 2026-11-07 "2.7–2.9 % of one core" reference was most likely
   the Unraid figure, i.e. of the whole CPU.) Memory at the same time:
   Lost Colony 16.0 GiB, Astraeos 20.4 GiB. Verified on Unraid via read-only
-  access (`stats`). Not tested with a full server of players; reopen if one
-  ever lags.
+  access (`stats`). "Full load" for this cluster is at most 6 players (the
+  maintainer's group; 4 at once so far), so this is enough; reopen only if a
+  server lags.
 
 - 2026-12-01 — Item 6, idle-crash fixes confirmed on Astraeos too (item
   closed): up from 2026-11-27 15:13 UTC to 2026-12-01 16:58 UTC (~98 h) with
