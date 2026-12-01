@@ -408,6 +408,10 @@ opens a PR for every new Fluxer release; check its release notes there.
 
 ### 20. fluxer-aio: resource investigation (RAM per server)
 **Status: 🔭 TO DO (added 2026-11-22).** Blocks item 21 (softly).
+**First data point (2026-12-01, verified on Unraid via read-only `stats`):**
+the official Fluxer image (ROADMAP 26), idle a few minutes after setup with
+an external PostgreSQL: **~494 MiB RAM**, ~2 % CPU. Re-measure with the group
+using it (voice call included) before deciding item 21.
 **Risk: 🟢 Low** (measuring only).
 
 We don't know how much RAM fluxer-aio needs, or what running **several
