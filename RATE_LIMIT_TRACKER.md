@@ -29,7 +29,8 @@ Plan: `docs/fluxer-official-migration.md`. fluxer-aio is off and unused.
     PostgreSQL stays off, PostgreSQL 18 works
 - [⏳] 6. Steps 3-5 on Unraid (maintainer): prepare, first start, tests
 - [ ] 7. Step 6: retire fluxer-aio in the repo (after a week)
-- [⏳] 8. Step 7: clean up on Unraid (maintainer, separately confirmed)
+- [⏳] 8. Step 7: clean up on Unraid (maintainer, separately confirmed),
+  then rename the database `fluxer2` -> `fluxer` and update the URL
 
 ## Active task — ROADMAP 23 part 1: Discord vs hosted Fluxer privacy (2026-11-27)
 

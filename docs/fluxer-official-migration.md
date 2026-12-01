@@ -77,7 +77,9 @@ Each step lists who does it. Nothing on the server changes before step 3.
    1. Keep fluxer-aio stopped (it would clash on the host and voice ports).
    2. Take a final `pg_dump -Fc` of the old `fluxer` database and copy
       fluxer-aio's `/data` folder aside (rollback point).
-   3. Create the new database (fresh start) on the shared PostgreSQL server.
+   3. Create the new database (fresh start) on the shared PostgreSQL server,
+      named `fluxer2` for now (owned by the existing `fluxer` role); it is
+      renamed to `fluxer` in step 7.
    4. Create the new data folder, owned by `65532:65532`.
    5. Add the container from `templates/fluxer.xml`, using the **same host
       HTTP port** fluxer-aio used, so the reverse proxy needs no change.
@@ -100,6 +102,10 @@ Each step lists who does it. Nothing on the server changes before step 3.
 7. **Clean up on Unraid** (maintainer, after step 6, separately confirmed):
    remove the old container and template, the old `fluxer` database and
    fluxer-aio's data folder, and the old nightly `fluxer-backup` User Script.
+   Then rename the new database to the final name (maintainer, 2026-12-01),
+   with the new container stopped: `DROP DATABASE fluxer;` then
+   `ALTER DATABASE fluxer2 RENAME TO fluxer;`, change the end of the
+   template's PostgreSQL URL from `/fluxer2` to `/fluxer`, start it again.
 
 ## Step 1 findings (2026-12-01)
 
