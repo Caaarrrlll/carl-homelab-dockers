@@ -56,7 +56,8 @@ separate test container. Real paths/names stay out of the repo.
 - [ ] 3. Record results in ROADMAP 22; decide the fix
 - [ ] 4. Implement in `start-server.sh` (+ audit, README, operations.md); CI
 - [⏳] 5. Maintainer: test the new image on the test container
-- [⏳] 6. Migration (after the fix is live): move all ASA templates from
+- [⏳] 6. ON HOLD (maintainer, 2026-12-01). Migration (after the fix is
+  live): move all ASA templates from
   `<live-install>` to the final folder name and drop `-new`
   - stop all ASA servers first; the live saves have moved on since the copy,
     so either **rename** the live folder (after removing the test copy) or

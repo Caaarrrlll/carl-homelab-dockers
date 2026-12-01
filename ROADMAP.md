@@ -235,7 +235,9 @@ Implementation (after the investigation, in `start-server.sh`):
 
 ### 24. ASA: GameAnalytics debug lines flood the container log (and send telemetry)
 **Status: 🔭 TO DO (added 2026-11-28).** No image change for now
-(maintainer: no container updates at the moment).
+(maintainer: no container updates at the moment). **2026-12-01
+(maintainer): no blocking of GameAnalytics**, so step 1 is dropped; only the
+log filter (step 2) remains, at the next image change.
 **Risk: 🟢 Low** for step 1 (template only, one server first); **🟡 Medium**
 for step 2 (changes the launch line).
 
@@ -249,7 +251,8 @@ events to GameAnalytics, a third-party analytics service.
 
 Plan:
 
-1. **Block the endpoint (template only):** add
+1. ~~**Block the endpoint (template only)**~~ (dropped 2026-12-01,
+   maintainer decision): add
    `--add-host=api.gameanalytics.com:127.0.0.1` (check the exact host in a
    log line first) to Extra Parameters on **one** server. Check whether the
    lines stop or turn into retry/error lines, and that the server still
