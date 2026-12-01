@@ -89,6 +89,8 @@ Supporting files:
 - `docs/asa-proton-research.md` — research for ROADMAP item 14 (Wine vs
   GE-Proton for the ASA server): findings, sources, recommendation. Move it
   to `docs/history/` when item 14 is closed.
+- `docs/fluxer.md` — operator guide for Fluxer's official image with
+  `templates/fluxer.xml`: setup, backups, updates, rollback.
 - `docs/fluxer-official-migration.md` — ROADMAP item 26: plan to replace
   fluxer-aio with Fluxer's official single-container image (upstream dropped
   the Compose bundle). Working doc; move to `docs/history/` when done.
@@ -114,8 +116,12 @@ Supporting files:
     Parameters change; the maintainer applies the change to their own copies.
   - `caddy.xml` — Caddy with the Cloudflare DNS module
     (`caddybuilds/caddy-cloudflare`, third-party; no image is built here).
-  - `fluxer-aio.xml` — for `caaarrrlll/fluxer-aio`. Keep it in sync with
-    that image's README "Settings" / "Ports" when variables or ports change.
+  - `fluxer.xml` — Fluxer's official image (`ghcr.io/fluxerapp/fluxer`, no
+    image built here), behind your own reverse proxy and PostgreSQL. Guide:
+    `docs/fluxer.md`. Replaces fluxer-aio (ROADMAP 26).
+  - `fluxer-aio.xml` — for `caaarrrlll/fluxer-aio` (being retired, ROADMAP
+    26). Keep it in sync with that image's README "Settings" / "Ports" when
+    variables or ports change.
 - `HISTORY.md` — consolidated, dated record of significant decisions and
   upgrades.
 - `docs/history/` — completed long-running-upgrade working docs, kept for

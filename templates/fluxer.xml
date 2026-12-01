@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<!--
+  Bare Unraid template for Fluxer's official single-container image
+  (ghcr.io/fluxerapp/fluxer), set up behind your own reverse proxy and with
+  your own PostgreSQL. Copy it to /boot/config/plugins/dockerMan/templates-user/
+  as my-fluxer.xml, then add it from Docker > Add Container. Setup, backups,
+  updates and rollback: docs/fluxer.md in this repository.
+-->
+<Container version="2">
+  <Name>fluxer</Name>
+  <Repository>ghcr.io/fluxerapp/fluxer:2026.1201.31153</Repository>
+  <Registry>https://github.com/fluxerapp/fluxer/pkgs/container/fluxer</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://docs.fluxer.com/</Support>
+  <Project>https://github.com/fluxerapp/fluxer</Project>
+  <Overview>Fluxer (open-source chat: text, voice, video), Fluxer's own official image: everything runs in this one container (API, gateway, media proxy, voice server, search, NATS). This template sets it up behind your own reverse proxy (plain HTTP on port 8080) and with your own PostgreSQL database. No Redis is needed.[br][br]
+Before the first start: create the PostgreSQL role and an empty database, create the Data folder and give it to user 65532 (chown 65532:65532), point your reverse proxy at the HTTP port (all paths, websockets on), and forward TCP 7881 + UDP 7882 on your router for voice/video.[br][br]
+First start: when the container shows healthy, run 'docker exec fluxer fluxerd setup-token', open https://your-domain and enter the token to create the admin account.[br][br]
+Backups: Fluxer's own backups (Data/backups) hold uploads, search index, passwords and keys but NOT your external database: back the database up with PostgreSQL's own tools at the same time.[br][br]
+Updates: change the version tag in Repository. An older version can't run on data a newer one has upgraded, so back up first (see docs/fluxer.md).</Overview>
+  <Category>Social: Network:Voip</Category>
+  <WebUI/>
+  <TemplateURL>https://raw.githubusercontent.com/Caaarrrlll/carl-homelab-dockers/main/templates/fluxer.xml</TemplateURL>
+  <Icon>https://github.com/fluxerapp.png</Icon>
+  <ExtraParams>--restart=unless-stopped --stop-timeout=130</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>A PostgreSQL 14+ server with a role and an empty database for Fluxer, a reverse proxy with TLS for your domain, a Data folder owned by 65532:65532, and router forwards for TCP 7881 and UDP 7882 (voice/video).</Requires>
+
+  <!-- Ports -->
+  <Config Name="HTTP Port" Target="8080" Default="8080" Mode="tcp" Description="Plain HTTP for your reverse proxy (it terminates TLS and forwards everything here). Pick any free host port. Fluxer trusts client-address headers from private networks, so don't expose this port beyond your LAN." Type="Port" Display="always" Required="true" Mask="false">8080</Config>
+  <Config Name="Voice TCP Port" Target="7881" Default="7881" Mode="tcp" Description="Voice/video over TCP. Forward this port on your router; calls don't go through the reverse proxy. Keep host and container port the same." Type="Port" Display="always" Required="true" Mask="false">7881</Config>
+  <Config Name="Voice UDP Port" Target="7882" Default="7882" Mode="udp" Description="Voice/video over UDP (preferred by clients). Forward this port on your router. Keep host and container port the same." Type="Port" Display="always" Required="true" Mask="false">7882</Config>
+
+  <!-- Storage -->
+  <Config Name="Data" Target="/var/lib/fluxer" Default="/mnt/user/appdata/fluxer" Mode="rw" Description="Uploads, search index, certificates, generated passwords and keys, and Fluxer's own backups. Must be owned by 65532:65532 (chown it before the first start). Back it up." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/fluxer</Config>
+
+  <!-- Required settings -->
+  <Config Name="Domain" Target="FLUXER_DOMAIN" Default="" Mode="" Description="Public domain Fluxer runs on, served by your reverse proxy (e.g. chat.example.com)." Type="Variable" Display="always" Required="true" Mask="false"/>
+  <Config Name="PostgreSQL URL" Target="FLUXER_POSTGRES_URL" Default="" Mode="" Description="postgres://ROLE:PASSWORD@HOST:5432/DATABASE for a role and database that already exist (PostgreSQL 14+). From a bridge-network container, use the Unraid IP for a PostgreSQL on the host network." Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="Edge Mode" Target="FLUXER_EDGE_MODE" Default="proxy" Mode="" Description="proxy = plain HTTP on port 8080 behind your reverse proxy (this template). bundled = Fluxer gets its own certificate on ports 80/443 instead." Type="Variable" Display="advanced" Required="true" Mask="false">proxy</Config>
+  <Config Name="Install Method" Target="FLUXER_INSTALL_METHOD" Default="docker" Mode="" Description="Tells Fluxer how it was installed, so the admin panel shows matching update steps." Type="Variable" Display="advanced" Required="false" Mask="false">docker</Config>
+
+  <!-- Backups -->
+  <Config Name="Backup Schedule" Target="FLUXER_BACKUP_SCHEDULE" Default="daily" Mode="" Description="Fluxer's own backups into Data/backups: daily, weekly or off. They don't include an external database. A maintenance page shows while uploads and the search index are copied." Type="Variable" Display="advanced" Required="false" Mask="false">daily</Config>
+  <Config Name="Backup Hour" Target="FLUXER_BACKUP_HOUR" Default="3" Mode="" Description="Hour of day (0-23, container time zone) for the scheduled backup." Type="Variable" Display="advanced" Required="false" Mask="false">3</Config>
+  <Config Name="Backups Kept" Target="FLUXER_BACKUP_KEEP" Default="7" Mode="" Description="How many scheduled backups Fluxer keeps." Type="Variable" Display="advanced" Required="false" Mask="false">7</Config>
+
+  <!-- Optional settings -->
+  <Config Name="Voice Public IP" Target="FLUXER_LIVEKIT_NODE_IP" Default="" Mode="" Description="Your public IP for voice/video. Empty = detect it via STUN. If you set it, set Voice Detect IP to false (then no STUN request goes to Google)." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Voice Detect IP" Target="FLUXER_LIVEKIT_USE_EXTERNAL_IP" Default="true" Mode="" Description="true = find the public IP through STUN (Google's STUN servers by default). false when Voice Public IP is set." Type="Variable" Display="advanced" Required="false" Mask="false">true</Config>
+  <Config Name="Trusted Proxies" Target="FLUXER_EDGE_TRUSTED_PROXIES" Default="" Mode="" Description="Proxies whose client-address headers Fluxer trusts. Empty = private network ranges (in proxy mode)." Type="Variable" Display="advanced" Required="false" Mask="false"/>
+  <Config Name="Klipy API Key" Target="FLUXER_KLIPY_API_KEY" Default="" Mode="" Description="Optional: GIF search. Can also be set in the admin panel (that one wins). Searches are sent to Klipy from your server." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="YouTube API Key" Target="FLUXER_YOUTUBE_API_KEY" Default="" Mode="" Description="Optional: YouTube link previews (YouTube Data API v3; restriction None or IP address). Can also be set in the admin panel." Type="Variable" Display="advanced" Required="false" Mask="true"/>
+  <Config Name="Update Check" Target="FLUXER_UPDATE_CHECK" Default="false" Mode="" Description="true = ask fluxer.dev once a day whether a newer release is out (shown in the admin panel). Off by default." Type="Variable" Display="advanced" Required="false" Mask="false">false</Config>
+</Container>

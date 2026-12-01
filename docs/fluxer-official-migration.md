@@ -101,6 +101,41 @@ Each step lists who does it. Nothing on the server changes before step 3.
    remove the old container and template, the old `fluxer` database and
    fluxer-aio's data folder, and the old nightly `fluxer-backup` User Script.
 
+## Step 1 findings (2026-12-01)
+
+Read: release `fluxer-release@2026.1201.31153` (`compose.yaml`,
+`fluxer.env`) and the operator docs (docker, environment, backups,
+upgrades, how-it-works, requirements). Image tags on ghcr.io: dated
+versions (several per day around 2026-11-29 to 2026-12-01) plus `latest`.
+
+| fluxer-aio template | Official image (`templates/fluxer.xml`) |
+|---|---|
+| HTTP port 8080 (internal router) | 8080 with `FLUXER_EDGE_MODE=proxy` (same; same host port, so the reverse proxy is unchanged) |
+| Voice 7881/tcp, 7882/udp | Same (`FLUXER_LIVEKIT_TCP_PORT` / `_UDP_PORT`) |
+| Data `/data` | `/var/lib/fluxer`, owned by **65532:65532** (chown before first start) |
+| Backups `/data/backups` (our script, DB only) | `/var/lib/fluxer/backups` (`FLUXER_BACKUP_SCHEDULE/HOUR/KEEP`); **without the external DB**, so the DB needs its own dump |
+| `FLUXER_DOMAIN` | Same |
+| Postgres host/port/db/user/password | One masked `FLUXER_POSTGRES_URL` (the separate host/port fields only apply to the bundled database) |
+| `FLUXER_KV_URL` (Redis) | Dropped (cache in PostgreSQL) |
+| DB pool sizes | Dropped (Fluxer's defaults; watch `max_connections` on the shared server) |
+| Voice public IP / detect IP / TURN | `FLUXER_LIVEKIT_NODE_IP`, `FLUXER_LIVEKIT_USE_EXTERNAL_IP` (STUN default: Google) |
+| UID / GID 99/100 | Fixed UID 65532 |
+| Klipy / YouTube keys (set later) | `FLUXER_KLIPY_API_KEY`, `FLUXER_YOUTUBE_API_KEY` (or admin panel) |
+| — | `FLUXER_UPDATE_CHECK=false` (default), `FLUXER_INSTALL_METHOD=docker`, `--stop-timeout=130` (Fluxer: Docker's 10 s default cuts PostgreSQL's shutdown) |
+
+Other findings:
+
+- Behind a proxy, Fluxer trusts client-address headers from **private
+  networks** by default, so the HTTP host port must stay LAN-only.
+- **Version pinning:** the template names an exact version. An older
+  version can't run on data a newer one upgraded, and with an external
+  database Fluxer's own backups don't cover the database, so each update
+  needs a database dump first (written in `docs/fluxer.md`, "Updating").
+- Not confirmed yet (check at the first start, step 4): that the bundled
+  PostgreSQL stays off when `FLUXER_POSTGRES_URL` is set (`docker exec
+  fluxer fluxerd ps`), and that PostgreSQL 18 works (docs: "14 or later").
+- Import was not checked: the maintainer chose a fresh start.
+
 ## Rollback
 
 Until step 7 everything old is kept: stop the new container, start

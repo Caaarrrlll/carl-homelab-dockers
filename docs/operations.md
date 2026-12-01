@@ -20,7 +20,12 @@ Images in this repository:
 | Image | Used for | Its own guide |
 |---|---|---|
 | `caaarrrlll/asa-wine` | ARK: Survival Ascended servers | [`images/games/asa-docker/README.md`](../images/games/asa-docker/README.md) |
-| `caaarrrlll/fluxer-aio` | Fluxer chat server | [`images/apps/fluxer-aio/README.md`](../images/apps/fluxer-aio/README.md) |
+| `caaarrrlll/fluxer-aio` | Fluxer chat server (**being replaced**, see below) | [`images/apps/fluxer-aio/README.md`](../images/apps/fluxer-aio/README.md) |
+
+Fluxer itself now runs from **Fluxer's official image** (`ghcr.io/fluxerapp/fluxer`,
+not built here) with the template `templates/fluxer.xml`: setup, backups,
+updates and rollback in [`fluxer.md`](fluxer.md). fluxer-aio is retired once
+that is in use (ROADMAP item 26).
 | `caaarrrlll/wine-baseimage`, `caaarrrlll/debian-slim-baseimage` | Base images (not run directly) | — |
 
 ---
@@ -136,6 +141,12 @@ next push to its files, or the **monthly rebuild on the 2nd**), which moves
   "Backups" → "Restore a backup") together with the older image.
 
 ## 5. Fluxer release updates
+
+> **Changed 2026-12-01:** Fluxer no longer publishes the Compose bundle this
+> workflow follows, so the **Fluxer release watch** is disabled and
+> fluxer-aio gets no new Fluxer releases. With the official image, updating
+> Fluxer is a tag change in the template: see [`fluxer.md`](fluxer.md),
+> "Updating". The steps below only apply to fluxer-aio until it is retired.
 
 New Fluxer releases arrive as a **pull request** on GitHub, opened by the
 **Fluxer release watch** workflow (every Monday, or Actions → **Fluxer

@@ -17,11 +17,16 @@ Plan: `docs/fluxer-official-migration.md`. fluxer-aio is off and unused.
 
 - [✓] 1. Plan written (docs/fluxer-official-migration.md; ROADMAP 26, AGENTS,
   README updated)
-- [⏳] 2. Maintainer decides: fresh start or import; database on the shared
-  PostgreSQL (new DB) or bundled; switch off the release watch schedule now?
-- [ ] 3. Step 0: disable the release watch schedule (after approval)
-- [ ] 4. Step 1: read the release `compose.yaml` + `fluxer.env`, map settings
-- [ ] 5. Step 2: `templates/fluxer.xml` + `docs/fluxer.md`
+- [✓] 2. Maintainer decided (2026-12-01): **fresh start**; **new database on
+  the shared PostgreSQL**; release watch schedule off. Do steps 0-2.
+- [✓] 3. Step 0: release watch disabled (`gh workflow disable
+  fluxer-release-watch.yml`, 2026-12-01; re-enable with `gh workflow enable`)
+- [✓] 4. Step 1: release 2026.1201.31153 files + operator docs read; mapping
+  and findings in the plan doc ("Step 1 findings")
+- [✓] 5. Step 2: `templates/fluxer.xml` (XML parses, redaction grep clean) +
+  `docs/fluxer.md`; linked from operations.md, AGENTS.md, README.md
+  - not tested on Unraid; open checks for the first start: bundled
+    PostgreSQL stays off, PostgreSQL 18 works
 - [⏳] 6. Steps 3-5 on Unraid (maintainer): prepare, first start, tests
 - [ ] 7. Step 6: retire fluxer-aio in the repo (after a week)
 - [⏳] 8. Step 7: clean up on Unraid (maintainer, separately confirmed)

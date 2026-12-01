@@ -7,6 +7,21 @@ long-running upgrade finishes, its tracking document is moved under
 `docs/history/2026-11-07-ntsync-wine11.md`) so entries sort chronologically,
 and referenced from this file.
 
+
+## 2026-12-01 — Fluxer: official image replaces fluxer-aio (in progress)
+
+- **Why:** Fluxer stopped publishing the Docker Compose bundle that
+  fluxer-aio copies its components from (`docs.fluxer.com/compose/latest`
+  answers HTTP 410; the weekly release watch failed on 2026-11-30). The last
+  bundle release, 2026.1124.80040, gets no further releases or security
+  fixes. Fluxer now ships one official container (`ghcr.io/fluxerapp/fluxer`)
+  that does what fluxer-aio did, works with an external PostgreSQL and a
+  reverse proxy, needs no Redis, and runs on amd64 and arm64.
+- **Decided (maintainer):** fresh start (the instance was unused), a new
+  database on the shared PostgreSQL server, release watch disabled.
+- **Done so far:** plan (`docs/fluxer-official-migration.md`), bare template
+  `templates/fluxer.xml` and guide `docs/fluxer.md`. fluxer-aio is retired
+  after the new instance has run for a week (ROADMAP 26).
 ## 2026-11-28 — ASA stop timeout 120 s, autosave confirmed
 
 - **Why:** an ASA server was force-killed by Docker (exit 137) after
