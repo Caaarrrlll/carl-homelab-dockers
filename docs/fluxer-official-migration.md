@@ -140,8 +140,8 @@ Other findings:
 - **Confirmed at the first start (2026-12-01):** with `FLUXER_POSTGRES_URL`
   set, `fluxerd ps` lists meilisearch, livekit, rust (unfurl, push,
   app-proxy, admin), api, gateway and media-proxy, and **no PostgreSQL**:
-  the bundled database doesn't run. Still to confirm: that the api becomes
-  healthy against PostgreSQL 18 (docs: "14 or later").
+  the bundled database doesn't run. **PostgreSQL 18 works:** once the new
+  database existed, every part (incl. rust and api) reported `healthy`.
 - First start on Unraid: host port 8080 was taken by another container, so
   the HTTP port is mapped to another host port (the one fluxer-aio used).
 - Import was not checked: the maintainer chose a fresh start.
