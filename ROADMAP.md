@@ -265,6 +265,35 @@ Plan:
    stop handler are unaffected; simulate, then test on one container.
 3. Update README (template notes), `audit.md`, and close item 15's note.
 
+### 25. ASA: stop handler stalls after DoExit, container force-killed (exit 137)
+**Status: 🔭 TO DO (added 2026-12-01).** Fix with the next image change (no
+image changes for now, maintainer).
+**Risk: 🟢 Low** for saves (the save completes first); **🟡 Medium** for the
+fix (changes the stop path; simulate, then test on one server).
+
+Seen twice on the live cluster (2026-11-24 and 2026-12-01, two different
+maps): `---SaveWorld: World Saved---`, `---Sending DoExit---`, ARK logs
+`Closing by request`, and then **nothing more** from the stop handler (no
+`Server still running, sending SIGTERM`, no `Server stopped`); Docker kills
+the container at the stop timeout (exit 137). The handler should finish
+within ~20 s after DoExit (exit wait <= 15 s + SIGTERM wait <= 5 s), so it
+seems to hang, not to run out of time. Raising `--stop-timeout` to 120 s
+(templates, 2026-11-28) only moves the kill later.
+
+Suspect: `rcon_cmd 5 DoExit` in `start.sh`. `timeout 5` only sends SIGTERM
+and waits forever if `rcon` ignores it (e.g. stuck on a connection the
+closing server never answers). Investigate and fix:
+
+1. Use `timeout -k 2 "$1" rcon ...` (force-kill after 2 more seconds), or
+   send DoExit in the background and don't wait for its reply.
+2. Log each step after DoExit (e.g. `---Waiting for the server to exit---`
+   and the elapsed time) so a future hang shows where it is.
+3. Simulate with a stub `rcon` that ignores SIGTERM; then test on one
+   server: the stop must end with `---Server stopped---` and exit 143, not
+   137.
+4. Update the stop-timeout comment in `start.sh` (item noted in `audit.md`)
+   in the same change.
+
 ## Future / research
 
 ### 14. Chore: Wine vs Proton / Proton-GE for the ASA server
