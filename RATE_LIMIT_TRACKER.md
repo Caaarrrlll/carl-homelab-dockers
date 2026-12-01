@@ -27,7 +27,10 @@ Plan: `docs/fluxer-official-migration.md`. fluxer-aio is off and unused.
   `docs/fluxer.md`; linked from operations.md, AGENTS.md, README.md
   - not tested on Unraid; open checks for the first start: bundled
     PostgreSQL stays off, PostgreSQL 18 works
-- [⏳] 6. Steps 3-5 on Unraid (maintainer): prepare, first start, tests
+- [•] 6. Steps 3-5 on Unraid (maintainer): prepare, first start, tests
+  - 2026-12-01: container created (HTTP on fluxer-aio's old host port, 8080
+    was taken); `fluxerd ps`: no bundled PostgreSQL, api still starting;
+    setup token printed. Next: all healthy, admin account, tests
 - [ ] 7. Step 6: retire fluxer-aio in the repo (after a week)
 - [⏳] 8. Step 7: clean up on Unraid (maintainer, separately confirmed),
   then rename the database `fluxer2` -> `fluxer` and update the URL
