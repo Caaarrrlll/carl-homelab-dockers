@@ -32,7 +32,11 @@ Plan: `docs/fluxer-official-migration.md`. fluxer-aio is off and unused.
     was taken); `fluxerd ps`: no bundled PostgreSQL, api still starting;
     setup token printed. The `CREATE DATABASE` had been missed (rust logged
     `database "fluxer2" does not exist`); after creating it, all parts
-    `healthy` (PostgreSQL 18 OK). Next: admin account, tests (step 5)
+    `healthy` (PostgreSQL 18 OK). Read-only access now covers `fluxer`.
+  - ON HOLD (maintainer, 2026-12-01): testing later. When resuming: admin
+    account (setup token), sign-in via the domain, text, upload, GIF/YouTube
+    keys, voice from outside the LAN, botsu with a new token, a built-in
+    backup runs, plus a nightly DB dump of `fluxer2` (docs/fluxer.md)
 - [ ] 7. Step 6: retire fluxer-aio in the repo (after a week)
 - [⏳] 8. Step 7: clean up on Unraid (maintainer, separately confirmed),
   then rename the database `fluxer2` -> `fluxer` and update the URL
