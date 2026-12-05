@@ -102,7 +102,9 @@ separate test container. Real paths/names stay out of the repo.
 - [⏳] 3b. Maintainer: at the next `0x6`, RENAME `steamapps` (don't delete)
   and send `steamapps.bad-*/appmanifest_2430930.acf` and
   `ls -la steamapps.bad-*/downloading` to find the cause
-  - 2026-12-05: Lost Colony still on 98.23 after `0x6` (not fixed yet)
+  - 2026-12-05: evidence captured (ROADMAP 22), then `steamapps` deleted by
+    the maintainer; appcache test deferred to the next `0x6` (steps in
+    ROADMAP 22 "2026-12-05 outcome")
 - [ ] 4. Implement in `start-server.sh` (+ audit, README, operations.md); CI
 - [⏳] 5. Maintainer: test the new image on the test container
 - [⏳] 6. ON HOLD (maintainer, 2026-12-01). Migration (after the fix is

@@ -296,6 +296,18 @@ server; if that fixes it, the cause is SteamCMD's stale cached app info,
 and the automatic fix should clear that cache first and only rename
 `steamapps` if the retry still fails.
 
+**2026-12-05 outcome:** after the evidence above was captured, the
+maintainer **deleted** `steamapps` (manual fix), so the appcache test
+wasn't possible this time. **At the next `0x6`, in this order:**
+1. Stop the server (all ASA servers stopped).
+2. Save the evidence: `cat steamapps/appmanifest_2430930.acf`,
+   `ls -laR steamapps/downloading steamapps/temp`.
+3. Test SteamCMD's cache first: `mv <steamcmd folder>/appcache
+   <steamcmd folder>/appcache.bad-<date>`, start the server, check for
+   `Success!` and a newer `ARK Version`.
+4. Only if it still fails: rename (not delete) `steamapps`, start again.
+5. Record the result here; it decides the order of the automatic fix.
+
 Earlier guess (before the evidence above): state `0x6` = "update
 required" + "fully installed" with an update job that never starts
 (`progress 0/0`), which usually means a stale or half-written manifest or
