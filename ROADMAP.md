@@ -282,7 +282,21 @@ folder for finding the cause (its
 `appmanifest_2430930.acf`: `StateFlags`, `buildid`, `UpdateResult`,
 `BytesToDownload`; and what is in `downloading/`).
 
-Likely causes, still to confirm from that folder: state `0x6` = "update
+**Evidence from the broken `steamapps` (2026-12-05, before any fix):**
+`appmanifest_2430930.acf` has `StateFlags 6`, `UpdateResult 6`,
+`buildid 26918547` and `TargetBuildID 27074209` (so a game update is out),
+`BytesToDownload 0`, `BytesDownloaded 0`, and `LastUpdated` 2026-11-26
+05:47 UTC (the last good install). `downloading/2430930` and
+`temp/2430930` are **empty** (created 2026-12-03 and again 2026-12-05 by
+failed attempts). So SteamCMD gives up **before it downloads anything**:
+this is not an interrupted download. Every attempt since the update came
+out fails the same way. Next cheap test (no 12 GB re-verify): move
+SteamCMD's own cache aside (`<steamcmd folder>/appcache`) and start one
+server; if that fixes it, the cause is SteamCMD's stale cached app info,
+and the automatic fix should clear that cache first and only rename
+`steamapps` if the retry still fails.
+
+Earlier guess (before the evidence above): state `0x6` = "update
 required" + "fully installed" with an update job that never starts
 (`progress 0/0`), which usually means a stale or half-written manifest or
 download state left by an interrupted update (a server stopped or killed
