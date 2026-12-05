@@ -274,11 +274,11 @@ files, or during a planned update window with all servers stopped):
    decide when the renamed copy is cleaned up (e.g. after the next good
    start) so it doesn't fill the disk.
 
-**Live result (2026-12-05):** the error hit the live install (Lost Colony
-started on ARK 98.23, all other servers stopped). **Renaming** `steamapps`
-to `steamapps.bad-<date>` and starting the server again fixed it, on the
-live install, so the investigation is answered: rename + retry is the fix.
-The renamed folder is kept for finding the cause (its
+**Live occurrence (2026-12-05):** the error hit the live install again
+(Lost Colony started on ARK 98.23, all other servers stopped). Decision:
+the fix is **remove/rename `steamapps` + retry**, based on the maintainer's
+manual fix, which has always worked; renaming instead of deleting keeps the
+folder for finding the cause (its
 `appmanifest_2430930.acf`: `StateFlags`, `buildid`, `UpdateResult`,
 `BytesToDownload`; and what is in `downloading/`).
 

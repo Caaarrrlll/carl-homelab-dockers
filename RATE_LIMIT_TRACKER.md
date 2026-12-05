@@ -88,8 +88,9 @@ separate test container. Real paths/names stay out of the repo.
     clash), not started with the live cluster's settings that matter
   - first start: confirm the log reproduces `state is 0x6` (SteamCMD's exit
     code isn't logged today; checking it needs an image change, step 4)
-- [✓] 2. Fix found on the live install (2026-12-05): renaming `steamapps`
-  and restarting fixed `0x6` (ROADMAP 22 "Live result"). Was: try the fixes in ROADMAP 22's order
+- [✓] 2. Fix decided (2026-12-05): remove/rename `steamapps` + retry, from
+  the maintainer's manual fix that has always worked (ROADMAP 22). Was: try
+  the fixes in ROADMAP 22's order
   - 2026-11-26: option 3 (manifest + `downloading/` removed) started a full
     verify (12.3 GB) then a download; outcome pending. Targeted deletes are
     no real win (steamapps holds only manifest/downloading/temp); plan
@@ -98,8 +99,10 @@ separate test container. Real paths/names stay out of the repo.
   untouched original between attempts if one changes the result)
 - [✓] 3. Recorded in ROADMAP 22; design: detect, rename, retry once, else
   sleep mode; flock around SteamCMD (image change, next update window)
-- [⏳] 3b. Maintainer: send `steamapps.bad-*/appmanifest_2430930.acf` and
+- [⏳] 3b. Maintainer: at the next `0x6`, RENAME `steamapps` (don't delete)
+  and send `steamapps.bad-*/appmanifest_2430930.acf` and
   `ls -la steamapps.bad-*/downloading` to find the cause
+  - 2026-12-05: Lost Colony still on 98.23 after `0x6` (not fixed yet)
 - [ ] 4. Implement in `start-server.sh` (+ audit, README, operations.md); CI
 - [⏳] 5. Maintainer: test the new image on the test container
 - [⏳] 6. ON HOLD (maintainer, 2026-12-01). Migration (after the fix is
