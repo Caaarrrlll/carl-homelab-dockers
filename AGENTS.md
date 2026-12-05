@@ -122,6 +122,12 @@ Supporting files:
   - `fluxer-aio.xml` — for `caaarrrlll/fluxer-aio` (being retired, ROADMAP
     26). Keep it in sync with that image's README "Settings" / "Ports" when
     variables or ports change.
+  - `note-taker.xml` — Note Taker web server (`ghcr.io/caaarrrlll/note-taker`,
+    built in the `Caaarrrlll/note-taker` repo, not here). **Copy of that repo's
+    `deploy/unraid/note-taker.xml`, which is authoritative:** change it there
+    first, then copy it here unchanged apart from the header comment.
+    `CREATE_DATABASE` only works from image 0.3.0; with 0.2.0 the
+    `DATABASE_URL` database must already exist.
 - `HISTORY.md` — consolidated, dated record of significant decisions and
   upgrades.
 - `docs/history/` — completed long-running-upgrade working docs, kept for

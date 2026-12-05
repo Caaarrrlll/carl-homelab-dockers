@@ -274,7 +274,42 @@ files, or during a planned update window with all servers stopped):
    decide when the renamed copy is cleaned up (e.g. after the next good
    start) so it doesn't fill the disk.
 
-Implementation (after the investigation, in `start-server.sh`):
+**Live result (2026-12-05):** the error hit the live install (Lost Colony
+started on ARK 98.23, all other servers stopped). **Renaming** `steamapps`
+to `steamapps.bad-<date>` and starting the server again fixed it, on the
+live install, so the investigation is answered: rename + retry is the fix.
+The renamed folder is kept for finding the cause (its
+`appmanifest_2430930.acf`: `StateFlags`, `buildid`, `UpdateResult`,
+`BytesToDownload`; and what is in `downloading/`).
+
+Likely causes, still to confirm from that folder: state `0x6` = "update
+required" + "fully installed" with an update job that never starts
+(`progress 0/0`), which usually means a stale or half-written manifest or
+download state left by an interrupted update (a server stopped or killed
+while SteamCMD was still running, or two containers running SteamCMD on the
+shared install at the same time). Prevention: updates only with all servers
+stopped (item 18), never two SteamCMD runs at once (lock, item 1 point 6),
+no force-kills (item 25).
+
+Implementation design (in `start-server.sh`, after the `app_update` call;
+image change, so at the next update window):
+
+1. Run `app_update` with its output captured (still printed) and detect
+   `Error! App '<id>' state is 0x`.
+2. On that error: rename `${SERVER_DIR}/steamapps` to
+   `steamapps.bad-<date>` (delete an older `steamapps.bad-*` first, so at
+   most one is kept), log it, and run `app_update` **once** more.
+3. If the retry fails too: don't start ARK on old files. Log a clear message
+   and go to the script's existing "sleep mode" (`sleep infinity`), not
+   `exit`, because `--restart=unless-stopped` would otherwise restart the
+   container and run SteamCMD again in a loop.
+4. Take a lock (`flock` on `${SERVER_DIR}/.steamcmd.lock`, with a timeout)
+   around the whole update, so two containers starting together never run
+   SteamCMD on the shared install at once.
+5. Simulate with a stub `steamcmd.sh` (error once, then success; error
+   twice), then test on one server.
+
+Earlier implementation notes:
 
 - Capture SteamCMD's output; on the error, apply the smallest fix found
   above and retry `app_update` **once**.

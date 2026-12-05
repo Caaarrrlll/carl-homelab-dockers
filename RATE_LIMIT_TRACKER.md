@@ -11,6 +11,18 @@ Legend: `[ ]` pending · `[•]` in progress (list the files it touches) · `[�
 done and verified · `[✗]` dropped (say why) · `[⏳]` waiting on the maintainer
 (live Unraid action or decision).
 
+## Active task — add the Note Taker template (2026-12-02)
+
+From a handover by the note-taker session. Source of truth:
+`deploy/unraid/note-taker.xml` in `Caaarrrlll/note-taker` (`master`, commit `8946631`).
+
+- [✓] 1. Add `templates/note-taker.xml`: copied as is, only the header comment adapted
+  - body checked identical to note-taker `origin/master` (diff without the comment)
+- [✓] 2. Listed in `README.md` and `AGENTS.md` (`templates/`); 0.3.0 caveat in AGENTS.md
+- [✓] 3. Verified 2026-12-02: XML parses (7 configs); grep for server-specific
+  values found none; `git diff --check` clean; LF endings. Not tested on Unraid.
+- [⏳] 4. Maintainer: commit when ready (doc/template-only, `[skip ci]`)
+
 ## Active task — ROADMAP 26: fluxer-aio → official Fluxer image (2026-12-01)
 
 Plan: `docs/fluxer-official-migration.md`. fluxer-aio is off and unused.
@@ -76,14 +88,18 @@ separate test container. Real paths/names stay out of the repo.
     clash), not started with the live cluster's settings that matter
   - first start: confirm the log reproduces `state is 0x6` (SteamCMD's exit
     code isn't logged today; checking it needs an image change, step 4)
-- [•] 2. Try the fixes in ROADMAP 22's order
+- [✓] 2. Fix found on the live install (2026-12-05): renaming `steamapps`
+  and restarting fixed `0x6` (ROADMAP 22 "Live result"). Was: try the fixes in ROADMAP 22's order
   - 2026-11-26: option 3 (manifest + `downloading/` removed) started a full
     verify (12.3 GB) then a download; outcome pending. Targeted deletes are
     no real win (steamapps holds only manifest/downloading/temp); plan
     simplified in ROADMAP 22: optional option-1 test, else rename
     `steamapps` + retry once. On hold: maintainer returns to the roadmap soon (re-copy `<test-copy>` from the
   untouched original between attempts if one changes the result)
-- [ ] 3. Record results in ROADMAP 22; decide the fix
+- [✓] 3. Recorded in ROADMAP 22; design: detect, rename, retry once, else
+  sleep mode; flock around SteamCMD (image change, next update window)
+- [⏳] 3b. Maintainer: send `steamapps.bad-*/appmanifest_2430930.acf` and
+  `ls -la steamapps.bad-*/downloading` to find the cause
 - [ ] 4. Implement in `start-server.sh` (+ audit, README, operations.md); CI
 - [⏳] 5. Maintainer: test the new image on the test container
 - [⏳] 6. ON HOLD (maintainer, 2026-12-01). Migration (after the fix is

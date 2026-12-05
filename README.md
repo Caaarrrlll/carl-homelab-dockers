@@ -94,8 +94,11 @@ the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets.
   `/boot/config/plugins/dockerMan/templates-user/` and fill in: `asa-wine.xml`
   (this repo's ASA image), `fluxer.xml` (Fluxer's official image, guide in
   [`docs/fluxer.md`](docs/fluxer.md)), `fluxer-aio.xml` (this repo's Fluxer
-  image, being retired) and
-  `caddy.xml` (Caddy with the Cloudflare DNS module, upstream image). Generic defaults only, no server-specific details.
+  image, being retired),
+  `caddy.xml` (Caddy with the Cloudflare DNS module, upstream image) and
+  `note-taker.xml` (Note Taker web server; a copy of the template in the
+  [note-taker](https://github.com/Caaarrrlll/note-taker) repo, which is
+  authoritative). Generic defaults only, no server-specific details.
 - `AGENTS.md` — contributor/agent overview, including the doc-alignment checklist.
 - `CLAUDE.md` — Claude Code entry point; imports `AGENTS.md` and adds local-environment notes.
 - `.gitattributes` — line endings (LF for shell scripts and Dockerfiles,
