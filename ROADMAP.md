@@ -394,6 +394,15 @@ and if the process list is still busy after the wait the handler ends
 anyway (the world is already saved). Simulated: blocked pgrep -> stopped
 after 20 s, exit 143; normal exit -> 3 s; no exit -> SIGTERM, 21 s. The
 `timeout -k 2` on rcon stays as a guard.
+**Second fix (`6a77bfc`) tested on Unraid: still exit 137**, same last line
+(image digest confirmed). So the blocked `pgrep` can't even be killed
+(uninterruptible), and `timeout` waits for it too. **Third fix:** after
+DoExit no process scan at all: the handler notes ARK's PIDs once at the
+start of the stop (while `pgrep` works) and then only checks them with
+`kill -0` (`ark_alive`), which never reads `/proc`; a progress line every
+5 s shows where it is. Simulated with a `pgrep` that blocks forever after
+DoExit: it is called once (before DoExit); normal exit 3 s, SIGTERM 16 s,
+SIGTERM ignored 20 s; all exit 143.
 **Status: 🔭 TO DO (added 2026-12-01).** Fix with the next image change (no
 image changes for now, maintainer).
 **Risk: 🟢 Low** for saves (the save completes first); **🟡 Medium** for the

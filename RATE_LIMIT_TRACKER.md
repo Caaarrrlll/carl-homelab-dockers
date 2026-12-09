@@ -39,10 +39,14 @@ change only when the maintainer Force-Updates them.
   asa-wine only
 - [✓] 4a. Tested `988fc69` on Lost Colony (2026-12-09): filter works (0 GA
   debug lines); stop still exit 137, hang located in `pgrep` after DoExit
-- [•] 4b. Second fix: cap `pgrep` (2 s) + clock-timed waits (start.sh, audit,
-  ROADMAP, HISTORY); simulated OK; committed locally, push needs the
-  maintainer's OK
-- [⏳] 4c. Maintainer: Force Update Lost Colony, start, stop: log ends with
+- [✓] 4b. Second fix `6a77bfc`: cap `pgrep` (2 s) + clock-timed waits;
+  simulated OK; pushed by the maintainer; CI run 48267584865 green
+- [✓] 4c. Tested `6a77bfc` (digest 4e104933… confirmed): still exit 137, same
+  last line: blocked pgrep is uninterruptible
+- [•] 4d. Third fix: PIDs noted once, `kill -0` after DoExit, progress lines;
+  simulated OK (pgrep never called after DoExit); committed locally, push
+  needs the maintainer's OK
+- [⏳] 4e. Maintainer: Force Update Lost Colony, start, stop: log ends with
   `---Server stopped---`, exit 143
 - [ ] 5. Close 24 + 25 (ROADMAP_HISTORY, audit hash), live template note
 

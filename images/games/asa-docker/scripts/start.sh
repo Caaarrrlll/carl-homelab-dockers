@@ -77,10 +77,12 @@ rcon_cmd() {
 # Find the server by its full command line: under Wine the process name is not
 # reliably "ArkAscendedServer.exe", so pidof can miss it.
 #
-# pgrep reads /proc/<pid>/cmdline, and Linux blocks that read while a process
-# frees its memory at exit. ARK frees ~15 GB when it closes, so a plain pgrep
-# could hang the stop handler until Docker killed the container (ROADMAP 25).
-# Each call is capped at 2 s; a capped call prints "busy" (= still closing).
+# Only used while the server runs normally: pgrep reads /proc/<pid>/cmdline,
+# and Linux blocks that read (uninterruptibly, so timeout can't end it) while
+# a process frees its memory at exit. ARK frees ~15 GB when it closes, which
+# hung the stop handler until Docker killed the container (ROADMAP 25). After
+# DoExit the handler therefore only checks the PIDs it noted before, with
+# kill -0 (ark_alive). The cap below only guards the normal case.
 ark_pids() {
     local pids
     local rc
@@ -96,27 +98,50 @@ ark_pids() {
     fi
 }
 
-# wait_for_exit <seconds>: wait until the server is gone, by the clock (each
-# ark_pids call can take up to ~3 s). Returns 0 if it exited.
-wait_for_exit() {
-    local deadline=$((SECONDS + $1))
+# ark_alive: true while any PID in ARK_PIDS still exists. kill -0 only asks
+# the kernel whether the process exists; it never reads /proc, so it can't
+# block while the server frees its memory.
+ark_alive() {
+    local pid
 
-    while [ "${SECONDS}" -lt "${deadline}" ]; do
-        if [ -z "$(ark_pids)" ]; then
+    for pid in ${ARK_PIDS}; do
+        if kill -0 "${pid}" 2>/dev/null; then
             return 0
+        fi
+    done
+    return 1
+}
+
+# wait_for_exit <seconds>: wait until ark_alive is false, by the clock, with a
+# progress line every 5 s. Returns 0 if the server exited.
+wait_for_exit() {
+    local start=${SECONDS}
+    local deadline=$((SECONDS + $1))
+    local next_note=$((SECONDS + 5))
+
+    while ark_alive; do
+        if [ "${SECONDS}" -ge "${deadline}" ]; then
+            return 1
+        fi
+        if [ "${SECONDS}" -ge "${next_note}" ]; then
+            echo "---Still closing after $((SECONDS - start)) s---"
+            next_note=$((SECONDS + 5))
         fi
         sleep 1
     done
-    if [ -z "$(ark_pids)" ]; then
-        return 0
-    fi
-    return 1
+    return 0
 }
 
 term_handler() {
     echo "---Stop requested---"
 
-    if [ -n "$(ark_pids)" ] && command -v rcon >/dev/null 2>&1; then
+    # Note the server's PIDs now, while it still runs normally (see ark_pids).
+    ARK_PIDS="$(ark_pids)"
+    if [ "${ARK_PIDS}" = "busy" ]; then
+        ARK_PIDS=""
+    fi
+
+    if [ -n "${ARK_PIDS}" ] && command -v rcon >/dev/null 2>&1; then
         echo "---Saving world via RCON...---"
         if OUT="$(rcon_cmd 30 SaveWorld)"; then
             echo "---SaveWorld: ${OUT}---"
@@ -132,20 +157,17 @@ term_handler() {
         else
             echo "---WARNING: RCON SaveWorld failed (${OUT}); stopping without a save---"
         fi
-    elif [ -z "$(ark_pids)" ]; then
+    elif [ -z "${ARK_PIDS}" ]; then
         echo "---WARNING: server process not found, nothing to save---"
     fi
 
-    PIDS="$(ark_pids)"
-    if [ "${PIDS}" = "busy" ]; then
-        # The world is saved; the process is still freeing memory. Ending this
-        # script ends the container, and the kernel stops what is left.
-        echo "---Server still closing (process list busy), not waiting longer---"
-    elif [ -n "${PIDS}" ]; then
+    if ark_alive; then
         echo "---Server still running, sending SIGTERM---"
-        kill -SIGTERM ${PIDS} 2>/dev/null
+        kill -SIGTERM ${ARK_PIDS} 2>/dev/null
         if ! wait_for_exit 5; then
-            echo "---Server did not exit after SIGTERM---"
+            # Ending this script ends the container; the kernel stops what is
+            # left. The world was saved above.
+            echo "---Server still closing after SIGTERM, not waiting longer---"
         fi
     fi
 

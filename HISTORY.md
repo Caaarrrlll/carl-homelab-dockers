@@ -26,8 +26,10 @@ and referenced from this file.
   lines (confirmed on Unraid). Stop handler: the first guess (`rcon` hanging)
   was wrong; the live test's new log lines showed the hang is `pgrep`, which
   blocks while ARK frees ~15 GB at exit (Linux blocks `/proc/<pid>/cmdline`
-  reads then). Each `pgrep` is now capped at 2 s and the waits are timed by
-  the clock; `rcon` keeps a `timeout -k 2` guard. Template: new advanced
+  reads then). Capping `pgrep` with `timeout` didn't help (the blocked read
+  is uninterruptible, tested on Unraid), so after DoExit the handler no
+  longer scans processes: it notes ARK's PIDs at the start of the stop and
+  checks them with `kill -0`; `rcon` keeps a `timeout -k 2` guard. Template: new advanced
   field "Hide GameAnalytics Log Lines".
 
 ## 2026-12-01 — Fluxer: official image replaces fluxer-aio (in progress)
