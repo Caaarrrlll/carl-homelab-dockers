@@ -383,9 +383,17 @@ Plan:
 3. Update README (template notes), `audit.md`, and close item 15's note.
 
 ### 25. ASA: stop handler stalls after DoExit, container force-killed (exit 137)
-**2026-12-09: implemented** (`timeout -k 2` on rcon, steps logged).
-Simulation reproduced the live hang with the old code and showed the fix
-ends with exit 143; waiting for the CI build and a test on one server.
+**2026-12-09, first fix (`988fc69`) tested on Unraid: still exit 137**, but
+its new log lines located the hang: `rcon DoExit` returned at once, ARK
+logged `Closing by request`, and then nothing came from the wait loop, which
+can only stall inside `pgrep` (`ark_pids`). Linux blocks reads of
+`/proc/<pid>/cmdline` while a process frees its memory at exit, and ARK
+frees ~15 GB. **Second fix:** every `pgrep` call capped at 2 s (`timeout -k
+1 2`; a capped call counts as "still closing"), waits timed by the clock,
+and if the process list is still busy after the wait the handler ends
+anyway (the world is already saved). Simulated: blocked pgrep -> stopped
+after 20 s, exit 143; normal exit -> 3 s; no exit -> SIGTERM, 21 s. The
+`timeout -k 2` on rcon stays as a guard.
 **Status: 🔭 TO DO (added 2026-12-01).** Fix with the next image change (no
 image changes for now, maintainer).
 **Risk: 🟢 Low** for saves (the save completes first); **🟡 Medium** for the

@@ -35,10 +35,15 @@ change only when the maintainer Force-Updates them.
   SIGTERM: new handler ends with `---Server stopped---`, exit 143 (9 s when
   the server exits, 29 s when it doesn't); the OLD handler hangs after
   `---Sending DoExit---` exactly like the live logs; filter on/off correct
-- [•] 3. Committed locally; push needs the maintainer's OK (CI builds
-  asa-wine only)
-- [⏳] 4. Maintainer: Force Update one server; stop it: log ends with
-  `---Server stopped---`, exit 143; container log without GameAnalytics lines
+- [✓] 3. Pushed `988fc69` (maintainer OK); CI run 48260533063 green, built
+  asa-wine only
+- [✓] 4a. Tested `988fc69` on Lost Colony (2026-12-09): filter works (0 GA
+  debug lines); stop still exit 137, hang located in `pgrep` after DoExit
+- [•] 4b. Second fix: cap `pgrep` (2 s) + clock-timed waits (start.sh, audit,
+  ROADMAP, HISTORY); simulated OK; committed locally, push needs the
+  maintainer's OK
+- [⏳] 4c. Maintainer: Force Update Lost Colony, start, stop: log ends with
+  `---Server stopped---`, exit 143
 - [ ] 5. Close 24 + 25 (ROADMAP_HISTORY, audit hash), live template note
 
 ## Active task — ROADMAP 26: fluxer-aio → official Fluxer image (2026-12-01)
