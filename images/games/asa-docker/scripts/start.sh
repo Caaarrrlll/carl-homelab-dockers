@@ -60,15 +60,18 @@ find "${DATA_DIR}" \
 echo "---Starting...---"
 # Graceful stop: SaveWorld + DoExit over RCON (internal port, never mapped),
 # falling back to SIGTERM. Must finish inside Docker's stop timeout
-# (template: --stop-timeout=60): save <= 30 s + DoExit 5 s + exit wait <= 15 s
-# + SIGTERM wait <= 5 s = 55 s worst case.
+# (template: --stop-timeout=120): save <= 30 (+2) s + DoExit 5 (+2) s + exit
+# wait <= 15 s + SIGTERM wait <= 5 s = about 60 s worst case.
 if ! [[ "${RCON_PORT}" =~ ^[0-9]+$ ]]; then
     RCON_PORT=27020
 fi
 
 # rcon_cmd <timeout> <command>: one RCON command against the local server.
+# -k 2: if rcon ignores the SIGTERM sent at the timeout (for example stuck on
+# a connection the closing server never answers), kill it 2 s later, so the
+# stop handler can never hang here (ROADMAP 25).
 rcon_cmd() {
-    timeout "$1" rcon -a "127.0.0.1:${RCON_PORT}" -p "${SRV_ADMIN_PWD}" "$2" 2>&1
+    timeout -k 2 "$1" rcon -a "127.0.0.1:${RCON_PORT}" -p "${SRV_ADMIN_PWD}" "$2" 2>&1
 }
 
 # Find the server by its full command line: under Wine the process name is not
@@ -88,14 +91,17 @@ term_handler() {
             echo "---SaveWorld: ${OUT}---"
             echo "---Sending DoExit---"
             if ! rcon_cmd 5 DoExit >/dev/null; then
-                :
+                echo "---DoExit got no clean reply (normal while the server closes)---"
             fi
-            for _ in $(seq 1 15); do
-                if [ -z "$(ark_pids)" ]; then
-                    break
-                fi
+            echo "---Waiting up to 15 s for the server to exit---"
+            WAITED=0
+            while [ -n "$(ark_pids)" ] && [ "${WAITED}" -lt 15 ]; do
                 sleep 1
+                WAITED=$((WAITED + 1))
             done
+            if [ -z "$(ark_pids)" ]; then
+                echo "---Server exited after ${WAITED} s---"
+            fi
         else
             echo "---WARNING: RCON SaveWorld failed (${OUT}); stopping without a save---"
         fi

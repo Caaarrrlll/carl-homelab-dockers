@@ -63,6 +63,7 @@ WARNING: DEBUG=1 prints passwords to the container log.</Overview>
 
   <!-- Runtime toggles -->
   <Config Name="NTSYNC" Target="NTSYNC" Default="0" Mode="" Description="1 = use the ntsync driver for Wine (needs /dev/ntsync on the host; privileged mode exposes it). Falls back to ESync/FSync with a log warning if it is missing. Recommended: 1 once the host has the ntsync module." Type="Variable" Display="always" Required="false" Mask="false">0</Config>
+  <Config Name="Hide GameAnalytics Log Lines" Target="GA_LOG_FILTER" Default="1|0" Mode="" Description="1 = hide ARK's GameAnalytics debug lines (many per minute) from the container log so the game's own lines stay visible. 0 = show everything. Only the log view changes." Type="Variable" Display="advanced" Required="false" Mask="false">1</Config>
   <Config Name="Validate" Target="VALIDATE" Default="false|true" Mode="" Description="true = validate the game files with SteamCMD on start (slow; the install is shared, so only with all other ASA servers stopped)." Type="Variable" Display="advanced" Required="true" Mask="false">false</Config>
   <Config Name="Debug" Target="DEBUG" Default="0" Mode="" Description="1 = print troubleshooting info, INCLUDING PASSWORDS, to the log." Type="Variable" Display="advanced" Required="false" Mask="false">0</Config>
 

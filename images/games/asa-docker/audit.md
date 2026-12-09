@@ -9,7 +9,7 @@
 | Base image | `caaarrrlll/wine-baseimage:latest` |
 | Build context | `images/games/asa-docker/` |
 | Game | ARK: Survival Ascended, app id `2430930` |
-| Last audited | 2026-11-22 |
+| Last audited | 2026-12-09 |
 
 ## Current snapshot
 
@@ -17,7 +17,8 @@
 - Runs as user `steam` with configurable `UID`/`GID` (defaults `99`/`100`).
 - Stores data in `/serverdata` (`steamcmd/`, `serverfiles/`).
 - Defaults: map `TheIsland_WP`, ports `7777`/`27015`, `VALIDATE=false`,
-  `DEBUG=0`, `NTSYNC=0`, `GB_FORCE_RESTART=0`, `LOG_PREFIX=""`.
+  `DEBUG=0`, `NTSYNC=0`, `GB_FORCE_RESTART=0`, `LOG_PREFIX=""`,
+  `GA_LOG_FILTER=1` (hides GameAnalytics debug lines from the container log).
 - Per-server log: the server gets `-LOG=<LOG_PREFIX or MAP>-ShooterGame.log`
   (`LOG_PREFIX` trimmed; blank = map name) and the container follows it with
   `tail -F`; falls back to `ShooterGame.log` after 20 s. `GAME_PARAMS_EXTRA`
@@ -54,7 +55,8 @@
 
 | Date | Commit | Change | Notes |
 |---|---|---|---|
-| 2026-11-22 | _(this change)_ | Authors label | `org.opencontainers.image.authors` set to the GitHub username `Caaarrrlll` instead of an email address (privacy). Label only, no behaviour change; committed with `[skip ci]`, so it takes effect at the next build (monthly or manual). |
+| 2026-12-09 | _(this change)_ | `GA_LOG_FILTER` toggle; stop handler fix | **ROADMAP 24:** new `GA_LOG_FILTER` (default `1`): `start-server.sh` passes the server's output and the followed log through `grep -v ' D Debug/GameAnalytics '`; `0` shows everything (Dockerfile, script, README, template, audit). **ROADMAP 25:** the stop handler stalled after `DoExit` and Docker force-killed the container (exit 137, seen twice); `rcon` now runs under `timeout -k 2`, and each step after `DoExit` is logged (wait, exit after N s). Stop-timeout comment updated to the template's 120 s. Simulated (stub `rcon` that ignores SIGTERM; filter on/off); not yet tested on Unraid. |
+| 2026-11-22 | `4deb589` | Authors label | `org.opencontainers.image.authors` set to the GitHub username `Caaarrrlll` instead of an email address (privacy). Label only, no behaviour change; committed with `[skip ci]`, so it takes effect at the next build (monthly or manual). |
 | 2026-11-21 | `ae4af3c` | Remove `xvfb` | Unused package (no script starts `Xvfb` or sets `DISPLAY`), removed for a smaller image (ROADMAP 9, part 2; item closed). No RAM effect. CI run 44912413172 green. **Tested on Unraid 2026-11-21 (maintainer):** no new warnings, server joinable, save on stop works. |
 | 2026-11-21 | `7ce1b33` | Remove `screen` | Unused package (no script calls it), removed for a smaller image (ROADMAP 9, part 1); `xvfb` stays for a separate test. No RAM effect. First CI build since the reformat below (run 44911523820 green). **Tested on Unraid 2026-11-21 (maintainer):** no new errors in the start-up log, server joinable, save on stop works. This also confirms the reformatted scripts live. |
 | 2026-11-21 | `a1df1be` | Code-style reformat | Dockerfile and `start.sh` / `start-server.sh` / `start-watchdog.sh` reformatted to the code-style standard (4-space indent, `if` blocks instead of `||`/`&&` shortcuts, split long lines; ARK launch URL assembled from pieces). No behaviour change: Dockerfile equivalence check; old vs new scripts produce identical transcripts in stubbed simulations (5 stop-handler scenarios with a real SIGTERM, 6 start-server scenarios incl. every Wine launch argument). Simulated, not tested on Unraid. |
@@ -82,10 +84,6 @@
 
 ## Known issues / follow-ups
 
-- **2026-11-28:** the template's `--stop-timeout` is now 120 s (was 60 s;
-  template/README only, no image change). The comment above the stop handler
-  in `scripts/start.sh` still says `--stop-timeout=60`; update it with the
-  next image change (not done now, to avoid a rebuild).
 
 - **Accepted:** default game passwords are baked into the Dockerfile
   (`SRV_PWD="Docker"`, `SRV_ADMIN_PWD="adminDocker"`). This image targets

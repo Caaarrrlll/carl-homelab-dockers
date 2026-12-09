@@ -53,6 +53,7 @@ ENV GAME_ID="2430930" \
     GB_FORCE_RESTART=0 \
     LOG_PREFIX="" \
     AUTOSAVE_MINUTES=15 \
+    GA_LOG_FILTER=1 \
     RCON_PORT=27020
 
 ENV GAME_PARAMS_EXTRA="-port=7777 -QueryPort=27015 -WinLiveMaxPlayers=20 -server -log -NoBattlEye" \

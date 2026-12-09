@@ -17,6 +17,15 @@ and referenced from this file.
 - **ROADMAP 19 and 21** (Fluxer federation, move to a small host) parked
   until further notice; 1 and 18 (watchdog, coordinated updates) stay
   parked.
+- **ROADMAP 23 (privacy comparison) closed**; its follow-up is ROADMAP 26.
+- **asa-wine: GameAnalytics log filter and stop fix** (ROADMAP 24, 25).
+  Why: GameAnalytics debug lines filled the container log (17 game lines in
+  2000), and two stops were force-killed by Docker after a successful save
+  because the stop handler hung on `rcon DoExit` (`timeout` without `-k`
+  waits forever if the process ignores SIGTERM; reproduced in simulation).
+  What: new `GA_LOG_FILTER` (default `1`, template toggle) filters the debug
+  lines; `rcon` runs under `timeout -k 2` and each step after DoExit is
+  logged. Template: new advanced field "Hide GameAnalytics Log Lines".
 
 ## 2026-12-01 — Fluxer: official image replaces fluxer-aio (in progress)
 

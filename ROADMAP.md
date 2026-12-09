@@ -349,6 +349,8 @@ Earlier implementation notes:
   (agent-agnostic steps), and update `audit.md`.
 
 ### 24. ASA: GameAnalytics debug lines flood the container log (and send telemetry)
+**2026-12-09: implemented** as template toggle `GA_LOG_FILTER` (default `1`),
+simulated; waiting for the CI build and a test on one server.
 **Status: 🔭 TO DO (added 2026-11-28).** No image change for now
 (maintainer: no container updates at the moment). **2026-12-01
 (maintainer): no blocking of GameAnalytics**, so step 1 is dropped; only the
@@ -381,6 +383,9 @@ Plan:
 3. Update README (template notes), `audit.md`, and close item 15's note.
 
 ### 25. ASA: stop handler stalls after DoExit, container force-killed (exit 137)
+**2026-12-09: implemented** (`timeout -k 2` on rcon, steps logged).
+Simulation reproduced the live hang with the old code and showed the fix
+ends with exit 143; waiting for the CI build and a test on one server.
 **Status: 🔭 TO DO (added 2026-12-01).** Fix with the next image change (no
 image changes for now, maintainer).
 **Risk: 🟢 Low** for saves (the save completes first); **🟡 Medium** for the

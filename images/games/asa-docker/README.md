@@ -67,6 +67,7 @@ Image chain: `debian:trixie-slim` → `caaarrrlll/debian-slim-baseimage` →
 | `LOG_PREFIX` | _(empty)_ | Log file prefix: the server writes `ShooterGame/Saved/Logs/<prefix>-ShooterGame.log` (via `-LOG=`), and the container follows that file. Leading/trailing spaces are trimmed; blank = the map name (for example `Astraeos_WP-ShooterGame.log`). Set it only if two servers run the same map. This is the only supported way to name the log; don't put `-LOG=` in `GAME_PARAMS_EXTRA`. If the file doesn't appear within 20 s, the container falls back to `ShooterGame.log`. |
 | `NTSYNC` | `0` | `1` = use `/dev/ntsync` (exports `WINENTSYNC=1`). If the device is missing, the container logs a warning and Wine uses ESync/FSync instead. |
 | `VALIDATE` | `false` | `true` = run SteamCMD `validate` on every start (slow). |
+| `GA_LOG_FILTER` | `1` | `1` = hide ARK's GameAnalytics debug lines (`D Debug/GameAnalytics : ...`, many per minute) from the container log, so the game's own lines stay visible. `0` = show everything. Only the log view changes; the game still sends its statistics. |
 | `DEBUG` | `0` | `1` = print troubleshooting info to the log. **This includes passwords.** |
 | `GAME_ID` | `2430930` | Steam app ID. Use `2430930 -beta BRANCH` for a beta branch. |
 | `STEAM_USERNAME` / `STEAM_PASSWRD` | _(empty)_ | Steam login. Leave both empty for anonymous login. |
@@ -154,7 +155,7 @@ When the container is stopped (Unraid stop, update, array stop, reboot),
    during start-up): `SIGTERM`, then up to 5 s. The log then shows a warning
    that no save was made.
 
-Worst case is about 55 s, well inside the 120 s stop timeout. The server
+Worst case is about 60 s, well inside the 120 s stop timeout. The server
 process is found by its command line (`pgrep -f ArkAscendedServer.exe`), and the `su`
 session that runs `start-server.sh` is ended only after the save.
 

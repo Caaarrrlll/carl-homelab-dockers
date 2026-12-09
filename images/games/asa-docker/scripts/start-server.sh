@@ -219,7 +219,22 @@ if [ "${DEBUG}" == "1" ]; then
     printf '  [%s]\n' "${ARK_ARGS[@]}"
     echo "NTSYNC flag: ${NTSYNC} (working: ${NTSYNC_WORKING}, WINENTSYNC: ${WINENTSYNC:-0})"
     echo "LOG_FILE: ${LOG_DIR}/${LOG_FILE}"
+    echo "GA_LOG_FILTER: ${GA_LOG_FILTER}"
 fi
+
+# --- Log filter (GA_LOG_FILTER) ----------------------------------------------------------
+
+# ARK's built-in usage statistics (GameAnalytics) print debug lines such as
+# "D Debug/GameAnalytics : Sending 'events' ..." many times a minute, which
+# pushes the game's own lines out of the container log (ROADMAP 24).
+# GA_LOG_FILTER=1 (default) drops those debug lines; 0 shows everything.
+log_filter() {
+    if [ "${GA_LOG_FILTER}" == "1" ]; then
+        grep --line-buffered -v ' D Debug/GameAnalytics '
+    else
+        cat
+    fi
+}
 
 # --- Start the server and follow its log -------------------------------------------------
 
@@ -230,7 +245,9 @@ if [ ! -f ${SERVER_DIR}/ShooterGame/Binaries/Win64/ArkAscendedServer.exe ]; then
 else
     cd ${SERVER_DIR}/ShooterGame/Binaries/Win64
     ulimit -s 8192
-    wine ArkAscendedServer.exe "${ARK_ARGS[@]}" &
+    # Process substitution keeps $! and the process tree as before; only the
+    # output goes through the filter.
+    wine ArkAscendedServer.exe "${ARK_ARGS[@]}" > >(log_filter) 2>&1 &
 
     # Wait up to 20 s for the per-server log to appear.
     echo "Waiting for logs..."
@@ -257,5 +274,5 @@ else
     # /opt/scripts/start-watchdog.sh &
     # -F follows the file by name, so the tail survives the server rotating an
     # old log of the same name to *-backup-<date>.log at start-up.
-    tail -n 9999 -F "${LOG_DIR}/${LOG_FILE}"
+    tail -n 9999 -F "${LOG_DIR}/${LOG_FILE}" | log_filter
 fi
