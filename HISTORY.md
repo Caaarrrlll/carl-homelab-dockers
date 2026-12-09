@@ -29,7 +29,10 @@ and referenced from this file.
   reads then). Capping `pgrep` with `timeout` didn't help (the blocked read
   is uninterruptible, tested on Unraid), so after DoExit the handler no
   longer scans processes: it notes ARK's PIDs at the start of the stop and
-  checks them with `kill -0`; `rcon` keeps a `timeout -k 2` guard. Template: new advanced
+  checks them with `kill -0`; `rcon` keeps a `timeout -k 2` guard. That
+  test still stalled after 5 s: starting **any** process (even `sleep`)
+  stalls while ARK frees its memory, so the wait loop now pauses with the
+  builtin `read -t 1` and starts no processes after DoExit. Template: new advanced
   field "Hide GameAnalytics Log Lines".
 
 ## 2026-12-01 — Fluxer: official image replaces fluxer-aio (in progress)

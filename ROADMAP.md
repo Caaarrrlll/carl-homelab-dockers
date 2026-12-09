@@ -421,6 +421,18 @@ start of the stop (while `pgrep` works) and then only checks them with
 5 s shows where it is. Simulated with a `pgrep` that blocks forever after
 DoExit: it is called once (before DoExit); normal exit 3 s, SIGTERM 16 s,
 SIGTERM ignored 20 s; all exit 143.
+**Third fix (`4bdfd2d`) tested on Unraid (digest confirmed): still exit
+137**, but one step further: `---Still closing after 5 s---` was logged,
+then nothing, although the loop by then only ran the builtin `kill -0` and
+the external `sleep 1`. So starting **any** process (pgrep, timeout, sleep)
+stalls on the host about 5 s after ARK closes, while it frees its memory.
+**Fourth fix:** the wait loop starts no processes at all: it waits with the
+builtin `read -t 1` on a pipe opened once at container start (`pause_1s`).
+After DoExit the handler only uses builtins (`kill -0`, `kill`, `read`,
+`echo`). Simulated with `sleep` and `pgrep` that block forever after
+DoExit: normal exit 4 s, SIGTERM 16 s, SIGTERM ignored 21 s, all exit 143.
+If this still hangs, the stall is outside the script; then accept exit 137
+(the world is saved before it).
 **Status: 🔭 TO DO (added 2026-12-01).** Fix with the next image change (no
 image changes for now, maintainer).
 **Risk: 🟢 Low** for saves (the save completes first); **🟡 Medium** for the

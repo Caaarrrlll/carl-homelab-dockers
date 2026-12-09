@@ -66,6 +66,23 @@ if ! [[ "${RCON_PORT}" =~ ^[0-9]+$ ]]; then
     RCON_PORT=27020
 fi
 
+# A pipe that is never written to, opened once now: `read -t 1` on it waits
+# one second without starting a process. On the live server, starting any
+# process (pgrep, timeout, even sleep) stalled while ARK freed its memory at
+# exit, which hung the stop handler (ROADMAP 25), so its wait loop must not
+# start processes.
+PAUSE_FIFO="/tmp/stop-handler-pause.$$"
+mkfifo "${PAUSE_FIFO}"
+exec 9<>"${PAUSE_FIFO}"
+rm -f "${PAUSE_FIFO}"
+
+# pause_1s: wait one second using only bash builtins.
+pause_1s() {
+    if ! read -r -t 1 -u 9 _; then
+        :
+    fi
+}
+
 # rcon_cmd <timeout> <command>: one RCON command against the local server.
 # -k 2: if rcon ignores the SIGTERM sent at the timeout (for example stuck on
 # a connection the closing server never answers), kill it 2 s later, so the
@@ -113,7 +130,8 @@ ark_alive() {
 }
 
 # wait_for_exit <seconds>: wait until ark_alive is false, by the clock, with a
-# progress line every 5 s. Returns 0 if the server exited.
+# progress line every 5 s. Only builtins (kill -0, read, echo): it never
+# starts a process. Returns 0 if the server exited.
 wait_for_exit() {
     local start=${SECONDS}
     local deadline=$((SECONDS + $1))
@@ -127,7 +145,7 @@ wait_for_exit() {
             echo "---Still closing after $((SECONDS - start)) s---"
             next_note=$((SECONDS + 5))
         fi
-        sleep 1
+        pause_1s
     done
     return 0
 }

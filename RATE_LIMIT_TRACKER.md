@@ -46,8 +46,12 @@ change only when the maintainer Force-Updates them.
 - [✓] 4d. Third fix `4bdfd2d`: PIDs noted once, `kill -0` after DoExit,
   progress lines; simulated OK; pushed by the maintainer; CI run
   48269802049 green, digest 556e413f54a9…2676
-- [⏳] 4e. Maintainer: Force Update Lost Colony, start, stop: log ends with
-  `---Server stopped---`, exit 143
+- [✓] 4e. Tested `4bdfd2d` (digest …c81c2676): exit 137, but logged `Still
+  closing after 5 s` first: starting `sleep` stalls too
+- [•] 4f. Fourth fix: wait loop uses builtin `read -t 1` (no processes after
+  DoExit); simulated OK; committed locally, push needs the maintainer's OK
+- [⏳] 4g. Maintainer: Force Update Lost Colony, confirm digest, start, stop:
+  log ends with `---Server stopped---`, exit 143. If still 137: accept it
 - [ ] 5. Close 24 + 25 (ROADMAP_HISTORY, audit hash), live template note
 
 ## Active task — ROADMAP 26: fluxer-aio → official Fluxer image (2026-12-01)
