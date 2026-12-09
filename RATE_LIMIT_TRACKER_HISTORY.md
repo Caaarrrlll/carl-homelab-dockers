@@ -9,6 +9,31 @@ move its checklist section here, newest first.
 
 ---
 
+## ROADMAP 23: Discord vs Fluxer vs Stoat privacy comparison (closed 2026-12-09)
+
+Research only. Part 1 = Discord's latest policy (effective 2026-12-15) vs
+Fluxer's hosted service. Stoat and self-hosted come later.
+Output: `docs/privacy-comparison.md`.
+
+- [✓] 1. Read Fluxer's hosted documents (privacy, terms, AI stance,
+  security, company information, licenses; fluxer.app now redirects to
+  fluxer.com)
+- [✓] 2. Comparison table + findings in `docs/privacy-comparison.md`;
+  listed in AGENTS.md / README.md; ROADMAP 23 updated
+- [✓] 3. Committed `[skip ci]`; reported to maintainer
+- [✓] 4. Part 2: Stoat (hosted) added to `docs/privacy-comparison.md`
+  (2026-11-27): EU/UK data location is its one advantage; no E2EE claim and
+  much thinner documents (no AI, retention, telemetry or funding statements)
+- [✓] 5. Part 3: self-hosted fluxer-aio in `docs/privacy-comparison.md`
+  (2026-11-27): outside contacts = Google STUN (server IP, avoidable), Klipy
+  and YouTube (our keys), link-preview fetches, push relay only if enabled;
+  E2EE only via Fluxer's roadmap (calls 2026, DMs H1 2027)
+- [✓] 6. Closed (maintainer, 2026-12-09): the follow-up became ROADMAP 26;
+  open points (iOS push, outside contacts on the official image) moved to
+  ROADMAP 26's tests
+
+---
+
 ## ROADMAP 9 part 2: remove `xvfb` from asa-wine (done 2026-11-21)
 
 `screen` already removed and tested (`7ce1b33`). If Wine display warnings

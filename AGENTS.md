@@ -91,8 +91,9 @@ Supporting files:
 - `docs/fluxer-official-migration.md` — ROADMAP item 26: plan to replace
   fluxer-aio with Fluxer's official single-container image (upstream dropped
   the Compose bundle). Working doc; move to `docs/history/` when done.
-- `docs/privacy-comparison.md` — ROADMAP item 23: Discord vs Fluxer vs Stoat
-  (hosted; self-hosted later) privacy comparison, from published documents.
+- `docs/privacy-comparison.md` — ROADMAP item 23 (closed 2026-12-09):
+  Discord vs Fluxer vs Stoat (hosted) and self-hosted Fluxer privacy
+  comparison, from published documents. Kept as reference.
 - `docs/housekeeping.md` — open **verification** items on the running system
   (under-load re-check, parked Fedora work, idle-crash confirmation on
   Astraeos, autosave check) and a "Record" of confirmed ones (NTSYNC reboot

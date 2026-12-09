@@ -49,31 +49,12 @@ Plan: `docs/fluxer-official-migration.md`. fluxer-aio is off and unused.
     account (setup token), sign-in via the domain, text, upload, GIF/YouTube
     keys, voice from outside the LAN, botsu with a new token, a built-in
     backup runs, plus a nightly DB dump of `fluxer2` (docs/fluxer.md)
+  - From ROADMAP 23 (closed 2026-12-09): check the outside contacts on the
+    official image (STUN default, update check off, push relay off) and
+    settle the iOS push question before enabling the push relay
 - [ ] 7. Step 6: retire fluxer-aio in the repo (after a week)
 - [⏳] 8. Step 7: clean up on Unraid (maintainer, separately confirmed),
   then rename the database `fluxer2` -> `fluxer` and update the URL
-
-## Active task — ROADMAP 23 part 1: Discord vs hosted Fluxer privacy (2026-11-27)
-
-Research only. Part 1 = Discord's latest policy (effective 2026-12-15) vs
-Fluxer's hosted service. Stoat and self-hosted come later.
-Output: `docs/privacy-comparison.md`.
-
-- [✓] 1. Read Fluxer's hosted documents (privacy, terms, AI stance,
-  security, company information, licenses; fluxer.app now redirects to
-  fluxer.com)
-- [✓] 2. Comparison table + findings in `docs/privacy-comparison.md`;
-  listed in AGENTS.md / README.md; ROADMAP 23 updated
-- [✓] 3. Committed `[skip ci]`; reported to maintainer
-- [✓] 4. Part 2: Stoat (hosted) added to `docs/privacy-comparison.md`
-  (2026-11-27): EU/UK data location is its one advantage; no E2EE claim and
-  much thinner documents (no AI, retention, telemetry or funding statements)
-- [✓] 5. Part 3: self-hosted fluxer-aio in `docs/privacy-comparison.md`
-  (2026-11-27): outside contacts = Google STUN (server IP, avoidable), Klipy
-  and YouTube (our keys), link-preview fetches, push relay only if enabled;
-  E2EE only via Fluxer's roadmap (calls 2026, DMs H1 2027)
-- [⏳] 6. Maintainer: decide on the next step (migration planning item, or
-  STUN/Klipy/YouTube settings); open point: iOS push behaviour
 
 ## Active task — ROADMAP 22: SteamCMD "state is 0x6" investigation (2026-11-26)
 

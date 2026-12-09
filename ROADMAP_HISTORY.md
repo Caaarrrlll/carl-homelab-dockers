@@ -10,6 +10,16 @@ roadmap. Item numbers are never reused.
 
 ---
 
+## 23. Privacy comparison: Discord vs Fluxer vs Stoat (closed 2026-12-09)
+
+Three parts, all 2026-11-27, in `docs/privacy-comparison.md`: Discord's new
+policy vs hosted Fluxer (Fluxer better on ads, tracking, AI use, age
+checks; weaker on encryption and US hosting), hosted Stoat (EU/UK data, but
+thin documents), and self-hosted Fluxer (removes both hosted concerns; small
+outside contacts remain). Its follow-up, moving to self-hosted Fluxer, became
+ROADMAP 26. The two open points (iOS push behaviour; the outside contacts
+on the official image) moved into 26's test list.
+
 ## 14. Wine vs Proton / GE-Proton for the ASA server (closed 2026-12-09)
 
 Researched 2026-11-21 (`docs/history/2026-11-21-asa-proton-research.md`):
