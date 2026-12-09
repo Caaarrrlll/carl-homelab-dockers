@@ -213,6 +213,24 @@ Starting point for the planning session:
   refresh (`app_info_update 1`, or clear `appcache/`) before trusting the
   build ID.
 
+**Managed shutdown (maintainer, 2026-12-09; planning only, do not
+implement yet):** the same tool should also offer a plain **announced
+shutdown** (not only for updates): when triggered, warn players on every
+running server that the servers go down in **10 minutes**, so they can get
+to base or a safe spot and log out; reminders during the countdown (e.g. at
+10, 5 and 1 minute); then save and stop each server as today. Rules:
+
+- A **normal stop** (Unraid Docker tab, `docker stop`, array stop, reboot)
+  stays exactly as it is now: save, then stop at once, with no countdown.
+  The maintainer stops servers manually and immediately when nobody is
+  online, so a manual stop must never wait or "panic".
+- The countdown is only for the explicit "managed shutdown/restart"
+  trigger (host-side script or User Script), never built into the
+  container's stop handler.
+- Idea to decide in planning: skip the countdown automatically when RCON
+  `ListPlayers` shows nobody online on any server.
+- The coordinated update (above) reuses this as its warn-and-wait part.
+
 Open questions: how to tell "server is up" reliably from the log; whether
 non-primary containers should skip SteamCMD (item 1, point 5); schedule vs
 manual trigger; the grace period and reminder times as settings.

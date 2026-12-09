@@ -43,9 +43,9 @@ change only when the maintainer Force-Updates them.
   simulated OK; pushed by the maintainer; CI run 48267584865 green
 - [✓] 4c. Tested `6a77bfc` (digest 4e104933… confirmed): still exit 137, same
   last line: blocked pgrep is uninterruptible
-- [•] 4d. Third fix: PIDs noted once, `kill -0` after DoExit, progress lines;
-  simulated OK (pgrep never called after DoExit); committed locally, push
-  needs the maintainer's OK
+- [✓] 4d. Third fix `4bdfd2d`: PIDs noted once, `kill -0` after DoExit,
+  progress lines; simulated OK; pushed by the maintainer; CI run
+  48269802049 green, digest 556e413f54a9…2676
 - [⏳] 4e. Maintainer: Force Update Lost Colony, start, stop: log ends with
   `---Server stopped---`, exit 143
 - [ ] 5. Close 24 + 25 (ROADMAP_HISTORY, audit hash), live template note
