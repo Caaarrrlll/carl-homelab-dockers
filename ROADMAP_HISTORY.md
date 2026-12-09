@@ -10,6 +10,15 @@ roadmap. Item numbers are never reused.
 
 ---
 
+## 14. Wine vs Proton / GE-Proton for the ASA server (closed 2026-12-09)
+
+Researched 2026-11-21 (`docs/history/2026-11-21-asa-proton-research.md`):
+GE-Proton now runs without Steam, but nothing showed it runs the ASA server
+better or with less RAM than Wine 11 + NTSYNC, the idle crashes that
+prompted the item were fixed under Wine (Lost Colony and Astraeos confirmed
+stable), and Proton's self-upgrading prefix conflicts with the shared
+install. Closed by the maintainer: no benefit in moving to Proton.
+
 ## 9. Unused packages removed from the ASA image (done 2026-11-21)
 
 `screen` (`7ce1b33`) and `xvfb` (`ae4af3c`) removed from `asa-wine`: no

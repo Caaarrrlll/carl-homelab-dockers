@@ -411,43 +411,9 @@ closing server never answers). Investigate and fix:
 
 ## Future / research
 
-### 14. Chore: Wine vs Proton / Proton-GE for the ASA server
-**Status: ⏸️ PARKED (research done 2026-11-21, maintainer decision).**
-Findings: [`docs/asa-proton-research.md`](docs/asa-proton-research.md).
-No migration and no Proton image for now: no evidence Proton runs ASA better
-or uses less RAM than Wine 11 + NTSYNC. **Trigger to restart:** a
-Wine-specific problem Wine can't fix (e.g. Astraeos keeps crashing at idle,
-or a game update breaks under WineHQ stable). Then follow steps 2-4 below
-with the additions in the research doc (no middle image, pinned GE-Proton,
-per-container prefix).
-**Risk: 🟢 Low** for the research; **🔴 High** for any later migration
-(new runtime under all 13 servers and the shared install).
-
-Today the server runs under plain WineHQ stable (Wine 11) with NTSYNC. Proton
-was tried before the monorepo and dropped because it needed Steam logins and
-was painful in Docker (see `HISTORY.md`, 2026-11-07). Proton-GE (GE-Proton)
-can run without the Steam client, so it may be worth another look.
-
-1. **Research:** look for benchmarks and stability reports for ASA dedicated
-   servers on Wine vs Proton vs Proton-GE: CPU and RAM use at idle and under
-   load, tick/FPS, crash reports (especially idle crashes on newer maps like
-   Astraeos and Lost Colony), mod compatibility, NTSYNC support, and how each
-   is run headless in Docker without Steam (e.g. `umu-launcher` or
-   `proton run`). Write the findings down (`docs/`) before deciding.
-2. **Only if Proton looks better:** experiment in a **new, separate image
-   folder**, for example `images/games/asa-proton-docker` with its own tag
-   (e.g. `caaarrrlll/asa-proton`). Never change the working Wine image in
-   place. At that point consider renaming `images/games/asa-docker` to
-   `images/games/asa-wine-docker` so the two sit side by side. The rename
-   touches the CI path filter, the build scripts, the workspace file,
-   AGENTS.md, the README and the audit; do it as its own change.
-3. **Test** on a single, non-cluster container (its own server files copy,
-   not the shared install) before any cluster server uses it.
-4. **Migration** (if ever): its own planned change, with the rollback tags in
-   place, like ROADMAP item 1.
-
 ### 19. fluxer-aio: decentralised (federated) servers
-**Status: ⏳ PENDING upstream (added 2026-11-22).** Nothing to do until
+**Status: ⏸️ PARKED until further notice (maintainer, 2026-12-09).**
+⏳ Pending upstream (added 2026-11-22). Nothing to do until
 Fluxer itself supports decentralised servers. Once it does, investigate and
 implement it in fluxer-aio.
 **Risk: 🟡 Medium** (expected: new settings and probably new ports or proxy
@@ -487,7 +453,8 @@ Fluxer servers** (instances) would cost. Measure before planning a move:
 4. Write the numbers down (`docs/`), as the input for item 21.
 
 ### 21. fluxer-aio: move to a small host such as a Raspberry Pi (investigate)
-**Status: 🔭 INVESTIGATE (added 2026-11-22). Soft-blocked by item 20**: the
+**Status: ⏸️ PARKED until further notice (maintainer, 2026-12-09).**
+🔭 Investigate (added 2026-11-22). Soft-blocked by item 20: the
 RAM needs (especially for several servers) decide whether a Pi is big enough.
 **Risk: 🟢 Low** for the investigation; **🔴 High** for the migration itself
 (moves the live chat database).
@@ -569,8 +536,6 @@ https://discord.com/terms/privacy-policy-september-2025.
 
 0. **Test first:** done 2026-11-18 (housekeeping items 5 + 7 closed). Item 15
    (GameAnalytics log flood) done 2026-11-18, see `ROADMAP_HISTORY.md`.
-1. ⏸️ Item 14 (Wine vs Proton) parked 2026-11-21 until its trigger; research
-   in `docs/asa-proton-research.md`.
 2. ⏸️ Item 1 stays parked until a dedicated planning session; plan item 18
    (coordinated game update) in the same session.
 

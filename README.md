@@ -83,8 +83,6 @@ the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets.
 - `docs/` — [`operations.md`](docs/operations.md) (setup / update / rollback
   procedures), [`shared-postgres.md`](docs/shared-postgres.md) (fluxer-aio on
   a Postgres server shared with other apps: moving it, nightly backups),
-  [`asa-proton-research.md`](docs/asa-proton-research.md) (Wine vs
-  GE-Proton for ASA, ROADMAP 14),
   [`fluxer-official-migration.md`](docs/fluxer-official-migration.md)
   (fluxer-aio → official Fluxer image, ROADMAP 26),
   [`privacy-comparison.md`](docs/privacy-comparison.md) (Discord vs Fluxer

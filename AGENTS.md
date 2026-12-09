@@ -86,9 +86,6 @@ Supporting files:
   other apps: one role per app, host networking, a checked procedure to move
   or rename the database container, autostart order, nightly backups and
   optional `pg_hba` limits. Linked from the fluxer-aio README.
-- `docs/asa-proton-research.md` — research for ROADMAP item 14 (Wine vs
-  GE-Proton for the ASA server): findings, sources, recommendation. Move it
-  to `docs/history/` when item 14 is closed.
 - `docs/fluxer.md` — operator guide for Fluxer's official image with
   `templates/fluxer.xml`: setup, backups, updates, rollback.
 - `docs/fluxer-official-migration.md` — ROADMAP item 26: plan to replace

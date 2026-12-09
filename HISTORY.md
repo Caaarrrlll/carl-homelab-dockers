@@ -8,6 +8,16 @@ long-running upgrade finishes, its tracking document is moved under
 and referenced from this file.
 
 
+
+## 2026-12-09 — Roadmap tidy-up
+
+- **ROADMAP 14 (Wine vs Proton) closed** by the maintainer: no benefit in
+  moving the ASA servers to Proton (research:
+  `docs/history/2026-11-21-asa-proton-research.md`).
+- **ROADMAP 19 and 21** (Fluxer federation, move to a small host) parked
+  until further notice; 1 and 18 (watchdog, coordinated updates) stay
+  parked.
+
 ## 2026-12-01 — Fluxer: official image replaces fluxer-aio (in progress)
 
 - **Why:** Fluxer stopped publishing the Docker Compose bundle that
@@ -97,7 +107,7 @@ and referenced from this file.
   it runs the ASA server better or with less RAM than Wine 11 + NTSYNC, the
   idle crashes that prompted the item are fixed under Wine, and Proton's
   self-upgrading prefix conflicts with the shared install. Parked until a
-  Wine-specific problem appears; see `docs/asa-proton-research.md`. Item 9
+  Wine-specific problem appears; see `docs/history/2026-11-21-asa-proton-research.md`. Item 9
   (`screen`/`xvfb`) unblocked and done the same day: both packages removed
   from `asa-wine` (`7ce1b33`, `ae4af3c`), each tested on Unraid with no new
   warnings. Smaller image only; no RAM change.

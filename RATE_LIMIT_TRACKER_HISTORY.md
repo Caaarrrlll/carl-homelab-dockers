@@ -42,10 +42,10 @@ the live test also covers the reformatted scripts.
 ## ROADMAP 14: Wine vs Proton / Proton-GE research (done 2026-11-21)
 
 Research only, no image changes. Scope: the ASA server (maintainer did not
-widen it). Output: `docs/asa-proton-research.md`, then a decision.
+widen it). Output: `docs/history/2026-11-21-asa-proton-research.md`, then a decision.
 
 - [✓] 1. Checklist + research doc
-  - `docs/asa-proton-research.md`; listed in AGENTS.md and README.md
+  - `docs/history/2026-11-21-asa-proton-research.md`; listed in AGENTS.md and README.md
 - [✓] 2. GE-Proton headless without Steam: `proton run` direct, two env
   vars, no umu/pressure-vessel; Debian -> asa-proton, no middle image
 - [✓] 3. Existing images reviewed: mschnitzer, ferment9348, ludix0, azixus,
