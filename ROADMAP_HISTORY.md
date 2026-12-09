@@ -10,6 +10,27 @@ roadmap. Item numbers are never reused.
 
 ---
 
+## 25. ASA: stop ends in exit 137 (closed 2026-12-09, accepted)
+
+Every stop saved the world, then Docker hard-killed the container at the
+stop timeout (exit 137). Four image changes (`988fc69`, `6a77bfc`,
+`4bdfd2d`, `e252e5a`) narrowed it down with log lines: about 5 s after
+ARK's `Closing by request`, while it frees ~15 GB of memory, the container
+stalls completely: process scans, new processes and finally even shell
+built-ins stop running. That is outside the script, and harmless: the world
+is saved and the cluster lock released before it. Accepted by the
+maintainer; the template keeps `--stop-timeout=60` (raising it only made
+stops wait longer). The stop handler keeps the improvements (PIDs noted once,
+`kill -0`, progress lines, no processes started after DoExit). Explained in
+the ASA README ("Stopping and saving").
+
+## 24. ASA: GameAnalytics debug lines in the container log (done 2026-12-09)
+
+New `GA_LOG_FILTER` (default `1`, template toggle "Hide GameAnalytics Log
+Lines") filters `D Debug/GameAnalytics` lines from the server output and
+the followed log (`988fc69`). Confirmed on Unraid: 0 such lines after the
+start. Blocking the GameAnalytics endpoint was dropped (maintainer).
+
 ## 23. Privacy comparison: Discord vs Fluxer vs Stoat (closed 2026-12-09)
 
 Three parts, all 2026-11-27, in `docs/privacy-comparison.md`: Discord's new

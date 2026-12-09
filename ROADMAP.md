@@ -333,7 +333,7 @@ download state left by an interrupted update (a server stopped or killed
 while SteamCMD was still running, or two containers running SteamCMD on the
 shared install at the same time). Prevention: updates only with all servers
 stopped (item 18), never two SteamCMD runs at once (lock, item 1 point 6),
-no force-kills (item 25).
+no force-kills (item 25: closed, the force-kill at stop is harmless and comes after the save; SteamCMD runs at start, not stop).
 
 Implementation design (in `start-server.sh`, after the `app_update` call;
 image change, so at the next update window):
@@ -365,103 +365,6 @@ Earlier implementation notes:
   starting the others.
 - Document the manual fix in the ASA README / `docs/operations.md`
   (agent-agnostic steps), and update `audit.md`.
-
-### 24. ASA: GameAnalytics debug lines flood the container log (and send telemetry)
-**2026-12-09: implemented** as template toggle `GA_LOG_FILTER` (default `1`),
-simulated; waiting for the CI build and a test on one server.
-**Status: 🔭 TO DO (added 2026-11-28).** No image change for now
-(maintainer: no container updates at the moment). **2026-12-01
-(maintainer): no blocking of GameAnalytics**, so step 1 is dropped; only the
-log filter (step 2) remains, at the next image change.
-**Risk: 🟢 Low** for step 1 (template only, one server first); **🟡 Medium**
-for step 2 (changes the launch line).
-
-Item 15 (2026-11-18) moved ARK's GameAnalytics database to a tmpfs, but the
-game still prints GameAnalytics debug output to stdout. On a live server
-(2026-11-28) only 17 of the last 2000 container log lines were game lines;
-the rest were `D Debug/GameAnalytics : Sending 'events' URL: https://api...`
-and gzip/body lines. So the container log (Unraid's log view, `docker logs`)
-covers only ~10 h and hides useful lines. It also shows ARK sending usage
-events to GameAnalytics, a third-party analytics service.
-
-Plan:
-
-1. ~~**Block the endpoint (template only)**~~ (dropped 2026-12-01,
-   maintainer decision): add
-   `--add-host=api.gameanalytics.com:127.0.0.1` (check the exact host in a
-   log line first) to Extra Parameters on **one** server. Check whether the
-   lines stop or turn into retry/error lines, and that the server still
-   starts, joins and saves. If it works, roll it out to the others and the
-   bare template. Side benefit: no usage data leaves the server.
-2. **If the lines remain, filter them at launch (image change):** in
-   `start-server.sh`, pass the server's output through
-   `grep --line-buffered -v 'Debug/GameAnalytics'` so only game lines reach
-   the container log. Make sure the server PID lookup (`pgrep -f`) and the
-   stop handler are unaffected; simulate, then test on one container.
-3. Update README (template notes), `audit.md`, and close item 15's note.
-
-### 25. ASA: stop handler stalls after DoExit, container force-killed (exit 137)
-**2026-12-09, first fix (`988fc69`) tested on Unraid: still exit 137**, but
-its new log lines located the hang: `rcon DoExit` returned at once, ARK
-logged `Closing by request`, and then nothing came from the wait loop, which
-can only stall inside `pgrep` (`ark_pids`). Linux blocks reads of
-`/proc/<pid>/cmdline` while a process frees its memory at exit, and ARK
-frees ~15 GB. **Second fix:** every `pgrep` call capped at 2 s (`timeout -k
-1 2`; a capped call counts as "still closing"), waits timed by the clock,
-and if the process list is still busy after the wait the handler ends
-anyway (the world is already saved). Simulated: blocked pgrep -> stopped
-after 20 s, exit 143; normal exit -> 3 s; no exit -> SIGTERM, 21 s. The
-`timeout -k 2` on rcon stays as a guard.
-**Second fix (`6a77bfc`) tested on Unraid: still exit 137**, same last line
-(image digest confirmed). So the blocked `pgrep` can't even be killed
-(uninterruptible), and `timeout` waits for it too. **Third fix:** after
-DoExit no process scan at all: the handler notes ARK's PIDs once at the
-start of the stop (while `pgrep` works) and then only checks them with
-`kill -0` (`ark_alive`), which never reads `/proc`; a progress line every
-5 s shows where it is. Simulated with a `pgrep` that blocks forever after
-DoExit: it is called once (before DoExit); normal exit 3 s, SIGTERM 16 s,
-SIGTERM ignored 20 s; all exit 143.
-**Third fix (`4bdfd2d`) tested on Unraid (digest confirmed): still exit
-137**, but one step further: `---Still closing after 5 s---` was logged,
-then nothing, although the loop by then only ran the builtin `kill -0` and
-the external `sleep 1`. So starting **any** process (pgrep, timeout, sleep)
-stalls on the host about 5 s after ARK closes, while it frees its memory.
-**Fourth fix:** the wait loop starts no processes at all: it waits with the
-builtin `read -t 1` on a pipe opened once at container start (`pause_1s`).
-After DoExit the handler only uses builtins (`kill -0`, `kill`, `read`,
-`echo`). Simulated with `sleep` and `pgrep` that block forever after
-DoExit: normal exit 4 s, SIGTERM 16 s, SIGTERM ignored 21 s, all exit 143.
-If this still hangs, the stall is outside the script; then accept exit 137
-(the world is saved before it).
-**Status: 🔭 TO DO (added 2026-12-01).** Fix with the next image change (no
-image changes for now, maintainer).
-**Risk: 🟢 Low** for saves (the save completes first); **🟡 Medium** for the
-fix (changes the stop path; simulate, then test on one server).
-
-Seen twice on the live cluster (2026-11-24 and 2026-12-01, two different
-maps): `---SaveWorld: World Saved---`, `---Sending DoExit---`, ARK logs
-`Closing by request`, and then **nothing more** from the stop handler (no
-`Server still running, sending SIGTERM`, no `Server stopped`); Docker kills
-the container at the stop timeout (exit 137). The handler should finish
-within ~20 s after DoExit (exit wait <= 15 s + SIGTERM wait <= 5 s), so it
-seems to hang, not to run out of time. Raising `--stop-timeout` to 120 s
-(templates, 2026-11-28) only moves the kill later.
-
-Suspect: `rcon_cmd 5 DoExit` in `start.sh`. `timeout 5` only sends SIGTERM
-and waits forever if `rcon` ignores it (e.g. stuck on a connection the
-closing server never answers). Investigate and fix:
-
-1. Use `timeout -k 2 "$1" rcon ...` (force-kill after 2 more seconds), or
-   send DoExit in the background and don't wait for its reply.
-2. Log each step after DoExit (e.g. `---Waiting for the server to exit---`
-   and the elapsed time) so a future hang shows where it is.
-3. Simulate with a stub `rcon` that ignores SIGTERM; then test on one
-   server: the stop must end with `---Server stopped---` and exit 143, not
-   137.
-4. Update the stop-timeout comment in `start.sh` (item noted in `audit.md`)
-   in the same change.
-
-## Future / research
 
 ### 19. fluxer-aio: decentralised (federated) servers
 **Status: ⏸️ PARKED until further notice (maintainer, 2026-12-09).**

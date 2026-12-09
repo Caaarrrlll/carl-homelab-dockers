@@ -23,37 +23,6 @@ From a handover by the note-taker session. Source of truth:
   values found none; `git diff --check` clean; LF endings. Not tested on Unraid.
 - [⏳] 4. Maintainer: commit when ready (doc/template-only, `[skip ci]`)
 
-## Active task — ROADMAP 24 + 25: ASA log filter toggle + stop fix (2026-12-09)
-
-One image change for `asa-wine` (22 waits for a real failure). Containers
-change only when the maintainer Force-Updates them.
-
-- [✓] 1. Code: start.sh (`timeout -k 2`, steps logged after DoExit, comment
-  120 s); start-server.sh `log_filter` on wine output + followed log;
-  `GA_LOG_FILTER=1` in Dockerfile, README, template, audit; HISTORY, ROADMAP
-- [✓] 2. Checks: bash -n OK; XML parses; simulation with an rcon that ignores
-  SIGTERM: new handler ends with `---Server stopped---`, exit 143 (9 s when
-  the server exits, 29 s when it doesn't); the OLD handler hangs after
-  `---Sending DoExit---` exactly like the live logs; filter on/off correct
-- [✓] 3. Pushed `988fc69` (maintainer OK); CI run 48260533063 green, built
-  asa-wine only
-- [✓] 4a. Tested `988fc69` on Lost Colony (2026-12-09): filter works (0 GA
-  debug lines); stop still exit 137, hang located in `pgrep` after DoExit
-- [✓] 4b. Second fix `6a77bfc`: cap `pgrep` (2 s) + clock-timed waits;
-  simulated OK; pushed by the maintainer; CI run 48267584865 green
-- [✓] 4c. Tested `6a77bfc` (digest 4e104933… confirmed): still exit 137, same
-  last line: blocked pgrep is uninterruptible
-- [✓] 4d. Third fix `4bdfd2d`: PIDs noted once, `kill -0` after DoExit,
-  progress lines; simulated OK; pushed by the maintainer; CI run
-  48269802049 green, digest 556e413f54a9…2676
-- [✓] 4e. Tested `4bdfd2d` (digest …c81c2676): exit 137, but logged `Still
-  closing after 5 s` first: starting `sleep` stalls too
-- [•] 4f. Fourth fix: wait loop uses builtin `read -t 1` (no processes after
-  DoExit); simulated OK; committed locally, push needs the maintainer's OK
-- [⏳] 4g. Maintainer: Force Update Lost Colony, confirm digest, start, stop:
-  log ends with `---Server stopped---`, exit 143. If still 137: accept it
-- [ ] 5. Close 24 + 25 (ROADMAP_HISTORY, audit hash), live template note
-
 ## Active task — ROADMAP 26: fluxer-aio → official Fluxer image (2026-12-01)
 
 Plan: `docs/fluxer-official-migration.md`. fluxer-aio is off and unused.

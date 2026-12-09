@@ -32,7 +32,11 @@ and referenced from this file.
   checks them with `kill -0`; `rcon` keeps a `timeout -k 2` guard. That
   test still stalled after 5 s: starting **any** process (even `sleep`)
   stalls while ARK frees its memory, so the wait loop now pauses with the
-  builtin `read -t 1` and starts no processes after DoExit. Template: new advanced
+  builtin `read -t 1` and starts no processes after DoExit. That still
+  stalled (even built-ins), so the stall is the whole container while ARK
+  frees ~15 GB, outside the script. **Accepted as harmless** (the world is
+  saved before it); ROADMAP 24 and 25 closed. The template's stop timeout
+  went back to 60 s: 120 s only made every stop wait longer. Template: new advanced
   field "Hide GameAnalytics Log Lines".
 
 ## 2026-12-01 — Fluxer: official image replaces fluxer-aio (in progress)

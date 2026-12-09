@@ -55,7 +55,7 @@
 
 | Date | Commit | Change | Notes |
 |---|---|---|---|
-| 2026-12-09 | _(this change)_ | Stop handler: no processes started after DoExit | `4bdfd2d` tested on Unraid (digest confirmed): still exit 137, but `---Still closing after 5 s---` was logged before the stall, so even starting `sleep 1` stalls while ARK frees its memory. The wait loop now pauses with the builtin `read -t 1` on a pipe opened once at container start (`pause_1s`); after DoExit only builtins run. Simulated with `sleep` and `pgrep` that block forever after DoExit: all cases exit 143; not yet tested on Unraid. |
+| 2026-12-09 | `e252e5a` | Stop handler: no processes started after DoExit | `4bdfd2d` tested on Unraid (digest confirmed): still exit 137, but `---Still closing after 5 s---` was logged before the stall, so even starting `sleep 1` stalls while ARK frees its memory. The wait loop now pauses with the builtin `read -t 1` on a pipe opened once at container start (`pause_1s`); after DoExit only builtins run. Simulated with `sleep` and `pgrep` that block forever after DoExit: all cases exit 143; not yet tested on Unraid. |
 | 2026-12-09 | `4bdfd2d` | Stop handler: no process scan after DoExit | `6a77bfc` tested on Unraid (digest confirmed): still exit 137 with the same last line, so the blocked `pgrep` is uninterruptible and `timeout` can't end it. The handler now notes ARK's PIDs once at the start of the stop and after DoExit only checks them with `kill -0` (`ark_alive`, no `/proc` reads); progress line every 5 s; SIGTERM only to the noted PIDs. Simulated with a `pgrep` that blocks forever after DoExit (called once, before DoExit; exits 3/16/20 s, all 143); not yet tested on Unraid. |
 | 2026-12-09 | `6a77bfc` | Stop handler: cap `pgrep` | `988fc69` tested on Unraid: GameAnalytics filter works (0 debug lines), but the stop still ended in exit 137. Its log showed the hang is in `pgrep` (`ark_pids`) after DoExit: Linux blocks `/proc/<pid>/cmdline` reads while ARK frees its memory at exit. Now each `pgrep` is capped at 2 s (`timeout -k 1 2`, capped = "still closing"), waits are timed by the clock (`wait_for_exit`), and a still-busy process list after the wait no longer blocks the stop (world already saved). Simulated (blocked/normal/no exit: all exit 143); not yet tested on Unraid. |
 | 2026-12-09 | `988fc69` | `GA_LOG_FILTER` toggle; stop handler fix | **ROADMAP 24:** new `GA_LOG_FILTER` (default `1`): `start-server.sh` passes the server's output and the followed log through `grep -v ' D Debug/GameAnalytics '`; `0` shows everything (Dockerfile, script, README, template, audit). **ROADMAP 25:** the stop handler stalled after `DoExit` and Docker force-killed the container (exit 137, seen twice); `rcon` now runs under `timeout -k 2`, and each step after `DoExit` is logged (wait, exit after N s). Stop-timeout comment updated to the template's 120 s. Simulated (stub `rcon` that ignores SIGTERM; filter on/off); not yet tested on Unraid. |
@@ -86,6 +86,13 @@
 | 2026-04-25 | `b0ccf3f` | refactor to own images | |
 
 ## Known issues / follow-ups
+
+- **Exit code 137 after a stop is expected** (ROADMAP 25, closed
+  2026-12-09): the container stalls while ARK frees its memory after the
+  save; harmless. See the README "Stopping and saving".
+- The comment above the stop handler in `scripts/start.sh` still says
+  `--stop-timeout=120`; the template is back to 60 s (2026-12-09). Fix the
+  comment with the next image change (not done now, to avoid a rebuild).
 
 
 - **Accepted:** default game passwords are baked into the Dockerfile
