@@ -60,8 +60,9 @@ find "${DATA_DIR}" \
 echo "---Starting...---"
 # Graceful stop: SaveWorld + DoExit over RCON (internal port, never mapped),
 # falling back to SIGTERM. Must finish inside Docker's stop timeout
-# (template: --stop-timeout=120): save <= 30 (+2) s + DoExit 5 (+2) s + exit
-# wait ~15 (+3) s + SIGTERM wait ~5 (+3) s = about 65 s worst case.
+# (template: --stop-timeout=60): save <= 30 (+2) s + DoExit 5 (+2) s + exit
+# wait ~15 (+3) s + SIGTERM wait ~5 (+3) s = about 65 s worst case. The save
+# comes first, so a kill at 60 s only cuts the last SIGTERM wait.
 if ! [[ "${RCON_PORT}" =~ ^[0-9]+$ ]]; then
     RCON_PORT=27020
 fi

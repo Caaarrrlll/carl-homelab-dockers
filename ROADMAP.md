@@ -236,8 +236,12 @@ non-primary containers should skip SteamCMD (item 1, point 5); schedule vs
 manual trigger; the grace period and reminder times as settings.
 
 ### 22. ASA: recover from SteamCMD "state is 0x6" update failures (investigate)
-**Status: 🔭 INVESTIGATE (added 2026-11-26, maintainer).** Investigation
-first; no code until the tests below say what the fix is.
+**Status: 🧪 IMPLEMENTED, live test pending (2026-12-11; added 2026-11-26,
+maintainer).** The 2026-12-11 test settled the fix (see "Live occurrence
+(2026-12-11)" below); `start-server.sh` now does the design below (lock,
+rename `steamapps` + retry once, sleep mode if the retry fails), simulated
+with stubs. Close after a normal start on the new image and the next real
+`0x6` recovering by itself.
 **Risk: 🟡 Medium** (changes the start-up update path; test on one container
 first).
 
@@ -325,6 +329,20 @@ wasn't possible this time. **At the next `0x6`, in this order:**
    `Success!` and a newer `ARK Version`.
 4. Only if it still fails: rename (not delete) `steamapps`, start again.
 5. Record the result here; it decides the order of the automatic fix.
+
+**Live occurrence (2026-12-11), result: the cache test is ruled out, the rename works.**
+Same pattern as 2026-12-05: `StateFlags 6`, `UpdateResult 6`, `buildid
+27074209`, `TargetBuildID 27306884`, `BytesToDownload 0`, `downloading/2430930`
+and `temp/2430930` empty (created by the failed attempt). Step 3 (move
+`appcache` aside) was not possible and turned out unnecessary: SteamCMD keeps
+its cache under `/serverdata/Steam` inside the container (not mounted), and the
+container had just been recreated, so the failing run already started with an
+empty cache. **A stale SteamCMD cache is not the cause.** Step 4: renamed
+`steamapps` to `steamapps.bad-2026-12-11` and started the one server: full
+verify, download of ~14.8 GB, `Success! App '2430930' fully installed.`, ARK
+98.28 -> 101.9, server advertising for join. So every `0x6` so far is a stuck
+manifest in `steamapps`, and **renaming `steamapps` + one retry is the fix**:
+ready to implement as designed below (no cache-clearing step needed).
 
 Earlier guess (before the evidence above): state `0x6` = "update
 required" + "fully installed" with an update job that never starts

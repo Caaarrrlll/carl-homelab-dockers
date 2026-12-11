@@ -190,6 +190,12 @@ own filled-in copies on your server.
 - **`CORRUPT` warning about a backup** in the fluxer-aio log: a kept backup
   changed on disk. It is kept and marked; check the disk, and take a new
   backup (`docker exec fluxer-aio fluxer-aio-backup`).
+- **ASA container sleeps after `SteamCMD update failed again after the
+  retry`:** the automatic `state is 0x6` fix (rename `steamapps`, retry once)
+  did not help. Check the SteamCMD lines above it in the log (disk space,
+  network), fix the cause and restart the container. The renamed
+  `steamapps.bad-*` folder in the server files can be deleted after the next
+  good start.
 - **Monthly build not running:** GitHub pauses scheduled workflows in a
   repository with no activity for 60 days (it sends an email). Re-enable:
   Actions → **Build and push images** → **Enable workflow**.

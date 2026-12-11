@@ -86,7 +86,14 @@ separate test container. Real paths/names stay out of the repo.
   - 2026-12-05: evidence captured (ROADMAP 22), then `steamapps` deleted by
     the maintainer; appcache test deferred to the next `0x6` (steps in
     ROADMAP 22 "2026-12-05 outcome")
-- [ ] 4. Implement in `start-server.sh` (+ audit, README, operations.md); CI
+- [✓] 4. Implemented 2026-12-11 in `start-server.sh` (lock, rename +
+  retry once, sleep mode) + audit, README, operations.md; `bash -n` OK,
+  simulated with stub `steamcmd.sh`/`flock` (normal, 0x6 once, 0x6 twice,
+  lock timeout). 2026-12-11 live result: appcache ruled out (not persisted;
+  fresh container still failed), rename + retry worked (ARK 98.28 -> 101.9)
+- [⏳] 4b. Maintainer: commit + push (CI builds `latest`), then recreate one
+  server and check the log for `---SteamCMD lock acquired---` /
+  `---SteamCMD lock released---` and a normal start
 - [⏳] 5. Maintainer: test the new image on the test container
 - [⏳] 6. ON HOLD (maintainer, 2026-12-01). Migration (after the fix is
   live): move all ASA templates from

@@ -69,6 +69,27 @@ if [[ -n "${STEAM_USERNAME}" && "${STEAM_USERNAME}" != "" ]] \
     LOGIN_CREDENTIALS="${STEAM_USERNAME} ${STEAM_PASSWRD}"
 fi
 
+# --- SteamCMD lock -------------------------------------------------------------------
+# All cluster servers share one install (and usually one SteamCMD folder), so
+# two containers starting together must never run SteamCMD at the same time
+# (ROADMAP 22). The lock file lives on the shared install; the lock is held
+# from the SteamCMD self-update until the server update is done, and is
+# released before ARK starts. A container that can't get the lock in time
+# goes to sleep mode instead of starting ARK on files that may be changing.
+
+STEAMCMD_LOCK_FILE="${SERVER_DIR}/.steamcmd.lock"
+STEAMCMD_LOCK_TIMEOUT=3600
+
+echo "---Waiting for the SteamCMD lock (another server may be updating)...---"
+exec 9>"${STEAMCMD_LOCK_FILE}"
+if ! flock -w "${STEAMCMD_LOCK_TIMEOUT}" 9; then
+    echo "---Could not get the SteamCMD lock within ${STEAMCMD_LOCK_TIMEOUT} s---"
+    echo "---Another server is still running SteamCMD on the shared install---"
+    echo "---Putting container into sleep mode! Restart it once the other server has started.---"
+    sleep infinity
+fi
+echo "---SteamCMD lock acquired---"
+
 # --- SteamCMD ------------------------------------------------------------------------
 
 if [ ! -f ${STEAMCMD_DIR}/steamcmd.sh ]; then
@@ -97,12 +118,54 @@ if [ "${VALIDATE}" == "true" ]; then
     echo "---Validating installation---"
     VALIDATE_CMD="validate"
 fi
-${STEAMCMD_DIR}/steamcmd.sh \
-    +@sSteamCmdForcePlatformType windows \
-    +force_install_dir ${SERVER_DIR} \
-    +login ${LOGIN_CREDENTIALS} \
-    +app_update ${GAME_ID} ${VALIDATE_CMD} \
-    +quit
+
+# SteamCMD's output is printed as before and also kept in a file, so the
+# result can be checked (SteamCMD's exit code isn't reliable for this).
+STEAMCMD_UPDATE_LOG="/tmp/steamcmd-app-update.log"
+
+run_server_update() {
+    ${STEAMCMD_DIR}/steamcmd.sh \
+        +@sSteamCmdForcePlatformType windows \
+        +force_install_dir ${SERVER_DIR} \
+        +login ${LOGIN_CREDENTIALS} \
+        +app_update ${GAME_ID} ${VALIDATE_CMD} \
+        +quit \
+        2>&1 | tee "${STEAMCMD_UPDATE_LOG}"
+}
+
+run_server_update
+
+# --- Recover from "state is 0x6" (ROADMAP 22) --------------------------------------------
+# SteamCMD sometimes ends with "Error! App '<id>' state is 0x6 after update
+# job." without downloading anything: the manifest in steamapps is stuck.
+# Fix: rename steamapps (kept for finding the cause; at most one old copy is
+# kept) and run the update once more. SteamCMD then verifies the whole install
+# and downloads the update. If the retry fails too, ARK is not started on old
+# files: the container goes to sleep mode (exiting would make Docker restart
+# it and run SteamCMD again in a loop). It keeps holding the SteamCMD lock
+# while it sleeps, so the other servers wait instead of renaming steamapps
+# again (which would throw away the evidence) and starting on old files.
+
+if grep -q "Error! App '${GAME_ID}' state is 0x6 after update job" "${STEAMCMD_UPDATE_LOG}"; then
+    STEAMAPPS_BAD="${SERVER_DIR}/steamapps.bad-$(date +%Y-%m-%d-%H%M%S)"
+    echo "---SteamCMD state 0x6: renaming steamapps to $(basename "${STEAMAPPS_BAD}") and retrying once---"
+    rm -rf "${SERVER_DIR}"/steamapps.bad-*
+    mv "${SERVER_DIR}/steamapps" "${STEAMAPPS_BAD}"
+    run_server_update
+
+    if grep -q "Error! App '${GAME_ID}' state is 0x" "${STEAMCMD_UPDATE_LOG}"; then
+        echo "---SteamCMD update failed again after the retry---"
+        echo "---Not starting ARK on old files. Putting container into sleep mode!---"
+        echo "---Check the SteamCMD output above, then restart the container.---"
+        sleep infinity
+    fi
+    echo "---Retry finished; old steamapps kept as $(basename "${STEAMAPPS_BAD}")---"
+fi
+
+# The update is done: let the next server's SteamCMD run.
+flock -u 9
+exec 9>&-
+echo "---SteamCMD lock released---"
 
 # --- Wine prefix -----------------------------------------------------------------------
 

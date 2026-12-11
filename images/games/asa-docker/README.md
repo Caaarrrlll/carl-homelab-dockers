@@ -204,6 +204,28 @@ byte or checksum comparison always shows a difference. Compare the settings
 instead, for example `diff -iw <(grep -v '^;METADATA' "$LIVE/Game.ini")
 <(grep -v '^;METADATA' "$SRC/Game.ini")`.
 
+## Game updates and SteamCMD
+
+Every container start updates SteamCMD and then the server (`app_update`)
+before ARK starts. All cluster servers share one install, so:
+
+- **One SteamCMD at a time.** A lock file on the shared install
+  (`serverfiles/.steamcmd.lock`) makes containers that start together wait for
+  each other; the log shows `---Waiting for the SteamCMD lock...---`. A
+  container that waits longer than an hour goes to sleep mode instead of
+  starting ARK; restart it once the other server is up.
+- **`state is 0x6` is fixed automatically.** SteamCMD sometimes ends with
+  `Error! App '2430930' state is 0x6 after update job.` without downloading
+  anything (a stuck manifest in `steamapps`). The container then renames
+  `steamapps` to `steamapps.bad-<date-time>` (only the newest one is kept) and
+  runs the update once more: SteamCMD verifies the whole install (~12 GB read)
+  and downloads the update, so this start takes several minutes longer.
+- **If the retry fails too,** ARK is not started on old files: the container
+  goes to sleep mode (and keeps the lock, so the other servers wait). Read the
+  SteamCMD output in its log, fix the cause, then restart it.
+- Update with **all servers stopped**, then start them one at a time: a server
+  that is running while another one updates the shared files can break.
+
 ## Cluster notes
 
 ### Mod lists
