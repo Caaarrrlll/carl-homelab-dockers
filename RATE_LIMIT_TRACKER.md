@@ -91,11 +91,15 @@ separate test container. Real paths/names stay out of the repo.
   simulated with stub `steamcmd.sh`/`flock` (normal, 0x6 once, 0x6 twice,
   lock timeout). 2026-12-11 live result: appcache ruled out (not persisted;
   fresh container still failed), rename + retry worked (ARK 98.28 -> 101.9)
-- [⏳] 4b. Maintainer: commit + push (CI builds `latest`), then recreate one
-  server and check the log for `---SteamCMD lock acquired---` /
-  `---SteamCMD lock released---` and a normal start
+- [✓] 4b. Pushed `a37de8f`, CI run 48731883928 green (asa-wine only).
+  Verified on Unraid via read-only access 2026-12-11: first server on the new
+  image logged `---SteamCMD lock acquired---`, `already up to date`,
+  `---SteamCMD lock released---` before ARK started, then a normal start
+- [⏳] 4c. Close ROADMAP 22 after the next real `0x6` recovers by itself
 - [⏳] 5. Maintainer: test the new image on the test container
-- [⏳] 6. ON HOLD (maintainer, 2026-12-01). Migration (after the fix is
+- [✓] 6. Done 2026-12-11 (maintainer): live install renamed to the final
+  folder name, all templates switched, test copy deleted, maps confirmed in
+  game. Was: ON HOLD (maintainer, 2026-12-01). Migration (after the fix is
   live): move all ASA templates from
   `<live-install>` to the final folder name and drop `-new`
   - stop all ASA servers first; the live saves have moved on since the copy,
