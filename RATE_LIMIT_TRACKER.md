@@ -95,9 +95,10 @@ separate test container. Real paths/names stay out of the repo.
   Verified on Unraid via read-only access 2026-12-11: first server on the new
   image logged `---SteamCMD lock acquired---`, `already up to date`,
   `---SteamCMD lock released---` before ARK started, then a normal start
-- [⏳] 4c. Close ROADMAP 22 after the next real `0x6` recovers by itself
-  - 2026-12-12: first real automatic recovery (Lost Colony): `0x6`, rename,
-    retry downloading; same manifest signature (ROADMAP 22). Result pending
+- [✓] 4c. First real automatic recovery passed (2026-12-12, Lost Colony,
+  verified on Unraid via read-only access): `0x6` -> steamapps renamed ->
+  `Success! App '2430930' fully installed.` -> ARK 101.9 -> 101.22, server
+  started. ROADMAP 22 stays open only for the appcache step (5/6)
 - [✓] 5. Cheaper first step built: on `0x6`, move SteamCMD's `appcache` aside
   and retry before renaming `steamapps` (start-server.sh, README,
   operations.md, audit, ROADMAP); bash -n OK; simulated 3 cases OK;
