@@ -103,8 +103,11 @@ separate test container. Real paths/names stay out of the repo.
   and retry before renaming `steamapps` (start-server.sh, README,
   operations.md, audit, ROADMAP); bash -n OK; simulated 3 cases OK;
   committed locally, NOT pushed (maintainer)
-- [⏳] 6. Maintainer: push when ready; test at the next game update (log
-  shows `Fixed by clearing the appcache` or falls through to the rename)
+- [✓] 6a. Pushed `430400e` (2026-12-12); the push's head commit had
+  `[skip ci]`, so built by hand: run 48979875101 (`images=asa-wine`) green
+- [⏳] 6b. Test at the next game update (servers pick up the image at their
+  next recreate/Force Update): log shows `Fixed by clearing the appcache`, or
+  falls through to the rename. Then close ROADMAP 22
 - [⏳] 5. Maintainer: test the new image on the test container
 - [✓] 6. Done 2026-12-11 (maintainer): live install renamed to the final
   folder name, all templates switched, test copy deleted, maps confirmed in
