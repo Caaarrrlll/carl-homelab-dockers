@@ -344,6 +344,16 @@ verify, download of ~14.8 GB, `Success! App '2430930' fully installed.`, ARK
 manifest in `steamapps`, and **renaming `steamapps` + one retry is the fix**:
 ready to implement as designed below (no cache-clearing step needed).
 
+**Second evidence (2026-12-12, first automatic recovery):** the renamed
+`steamapps.bad-2026-12-12-151455/appmanifest_2430930.acf` shows the same
+signature: `StateFlags 6`, `UpdateResult 6`, `BytesToDownload 0`,
+`buildid 27306884` -> `TargetBuildID 27338215`, `LastUpdated` 2026-12-11
+06:39 UTC (the fresh install made after the previous failure). So the
+**first incremental update after every fresh install fails**: it is
+systematic, not random. The automatic rename + retry handles it, at the
+cost of a full verify and a ~15 GB download per game update. Possible later
+saving: test clearing SteamCMD's `appcache` before renaming (not yet tried).
+
 Earlier guess (before the evidence above): state `0x6` = "update
 required" + "fully installed" with an update job that never starts
 (`progress 0/0`), which usually means a stale or half-written manifest or
