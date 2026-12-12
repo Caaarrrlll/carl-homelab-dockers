@@ -351,8 +351,10 @@ signature: `StateFlags 6`, `UpdateResult 6`, `BytesToDownload 0`,
 06:39 UTC (the fresh install made after the previous failure). So the
 **first incremental update after every fresh install fails**: it is
 systematic, not random. The automatic rename + retry handles it, at the
-cost of a full verify and a ~15 GB download per game update. Possible later
-saving: test clearing SteamCMD's `appcache` before renaming (not yet tried).
+cost of a full verify and a ~15 GB download per game update. **Built
+2026-12-12 (not pushed yet, maintainer):** step 1 now moves SteamCMD's
+`appcache` aside and retries before step 2 renames `steamapps`; the log
+says which step fixed it. Test at the next game update.
 
 Earlier guess (before the evidence above): state `0x6` = "update
 required" + "fully installed" with an update job that never starts

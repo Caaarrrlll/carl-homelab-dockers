@@ -191,8 +191,8 @@ own filled-in copies on your server.
   changed on disk. It is kept and marked; check the disk, and take a new
   backup (`docker exec fluxer-aio fluxer-aio-backup`).
 - **ASA container sleeps after `SteamCMD update failed again after the
-  retry`:** the automatic `state is 0x6` fix (rename `steamapps`, retry once)
-  did not help. Check the SteamCMD lines above it in the log (disk space,
+  retry`:** the automatic `state is 0x6` fix (clear SteamCMD's `appcache`,
+  then rename `steamapps`, each followed by a retry) did not help. Check the SteamCMD lines above it in the log (disk space,
   network), fix the cause and restart the container. The renamed
   `steamapps.bad-*` folder in the server files can be deleted after the next
   good start.

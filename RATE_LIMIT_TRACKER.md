@@ -96,6 +96,14 @@ separate test container. Real paths/names stay out of the repo.
   image logged `---SteamCMD lock acquired---`, `already up to date`,
   `---SteamCMD lock released---` before ARK started, then a normal start
 - [⏳] 4c. Close ROADMAP 22 after the next real `0x6` recovers by itself
+  - 2026-12-12: first real automatic recovery (Lost Colony): `0x6`, rename,
+    retry downloading; same manifest signature (ROADMAP 22). Result pending
+- [✓] 5. Cheaper first step built: on `0x6`, move SteamCMD's `appcache` aside
+  and retry before renaming `steamapps` (start-server.sh, README,
+  operations.md, audit, ROADMAP); bash -n OK; simulated 3 cases OK;
+  committed locally, NOT pushed (maintainer)
+- [⏳] 6. Maintainer: push when ready; test at the next game update (log
+  shows `Fixed by clearing the appcache` or falls through to the rename)
 - [⏳] 5. Maintainer: test the new image on the test container
 - [✓] 6. Done 2026-12-11 (maintainer): live install renamed to the final
   folder name, all templates switched, test copy deleted, maps confirmed in
