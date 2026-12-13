@@ -53,7 +53,7 @@ working with Claude Code in this repo.
 - Python is available as `python` for XML checks, e.g.
   `python -c "import xml.etree.ElementTree as E; E.parse('templates/asa-wine.xml')"`.
 - `core.autocrlf` is `false`; line endings come from `.gitattributes`:
-  `*.sh`, Dockerfiles and `images/apps/fluxer-aio/rootfs/**` are LF, `.bat` /
+  `*.sh` and Dockerfiles are LF, `.bat` /
   `.ps1` are CRLF in the working tree (all stored as LF in git, so
   `git diff --check` passes). Check with `git ls-files --eol <file>` or
   `file <script>` if an edit tool may have changed them.

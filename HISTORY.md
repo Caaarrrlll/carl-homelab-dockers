@@ -10,6 +10,19 @@ and referenced from this file.
 
 
 
+
+## 2026-12-13 — Fluxer: fluxer-aio retired (official image in use)
+
+- **Why:** Fluxer no longer publishes the Compose bundle fluxer-aio was
+  built from, so it would get no further releases or security fixes;
+  Fluxer's own single-container image does the same job.
+- **What:** the official image runs on Unraid with `templates/fluxer.xml`
+  (guide `docs/fluxer.md`), on a new database on the shared PostgreSQL.
+  fluxer-aio is gone on Unraid; in the repo its image folder, template,
+  `.github/images.json` entry, Retag entry and the Fluxer release watch
+  workflow were removed, and its README/audit and the migration plan were
+  archived in `docs/history/2026-12-13-fluxer-*`. Docker Hub tags stay.
+  No app image is built here any more. ROADMAP 26 closed.
 ## 2026-12-13 — ASA: automatic recovery from SteamCMD "state is 0x6"
 
 - **Why:** every first game update after a fresh install failed with
@@ -62,7 +75,7 @@ and referenced from this file.
   reverse proxy, needs no Redis, and runs on amd64 and arm64.
 - **Decided (maintainer):** fresh start (the instance was unused), a new
   database on the shared PostgreSQL server, release watch disabled.
-- **Done so far:** plan (`docs/fluxer-official-migration.md`), bare template
+- **Done so far:** plan (`docs/history/2026-12-13-fluxer-official-migration.md`), bare template
   `templates/fluxer.xml` and guide `docs/fluxer.md`. fluxer-aio is retired
   after the new instance has run for a week (ROADMAP 26).
 ## 2026-11-28 — ASA stop timeout 120 s, autosave confirmed

@@ -8,8 +8,8 @@ name: Build and push images
 #   schedule  all non-opt-in images (monthly rebuild, 2nd of the month)
 #   manual    the images named in "images" (default: all) + everything built
 #             on them; "dry_run" only shows the plan
-# Images are built level by level (parents first: Debian, then Wine and
-# fluxer-aio, then ASA); images on the same level build in parallel. Every
+# Images are built level by level (parents first: Debian, then Wine, then
+# ASA); images on the same level build in parallel. Every
 # image keeps the replaced latest as :previous and is pushed as latest plus
 # YYYY-MM-DD and sha-<commit> tags (see .github/actions/build-image).
 # Rollback: the replaced images are kept as :previous (Retag image workflow).
@@ -26,7 +26,7 @@ on:
     inputs:
       images:
         description: >-
-          Images to build, comma separated (e.g. fluxer-aio or asa-wine), or "all".
+          Images to build, comma separated (e.g. asa-wine or wine-base), or "all".
           Images built on them are rebuilt too. Opt-in images (fedora-base) only when named.
         type: string
         default: all

@@ -7,7 +7,6 @@
 Dockerfile          text eol=lf
 Dockerfile.*        text eol=lf
 *.dockerfile        text eol=lf
-images/apps/fluxer-aio/rootfs/**    text eol=lf
 
 # Windows scripts: CRLF in the working tree
 *.bat               text eol=crlf

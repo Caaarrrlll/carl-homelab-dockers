@@ -10,6 +10,20 @@ roadmap. Item numbers are never reused.
 
 ---
 
+## 26. Fluxer: fluxer-aio replaced by the official image (done 2026-12-13)
+
+Fluxer stopped publishing the Compose bundle fluxer-aio was built from
+(2026-11-30) and started shipping its own single-container image
+`ghcr.io/fluxerapp/fluxer`, which does the same and needs no Redis. Done:
+`templates/fluxer.xml` and `docs/fluxer.md`; fresh start on a new database
+on the shared PostgreSQL 18 (confirmed: bundled PostgreSQL stays off); keys
+set; push relay accepted; fluxer-aio retired on Unraid and in the repo
+(image folder, template, CI entry and the release watch workflow removed;
+docs archived in `docs/history/2026-12-13-fluxer-*`). Nightly database dump
+skipped for now (not in use yet). Optional on Unraid: drop the old `fluxer`
+database and rename `fluxer2` to `fluxer`. Record:
+`docs/history/2026-12-13-fluxer-official-migration.md`.
+
 ## 22. ASA: SteamCMD "state is 0x6" update failures (closed 2026-12-13)
 
 On the first game update after every fresh install, SteamCMD ended with

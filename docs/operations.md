@@ -20,13 +20,14 @@ Images in this repository:
 | Image | Used for | Its own guide |
 |---|---|---|
 | `caaarrrlll/asa-wine` | ARK: Survival Ascended servers | [`images/games/asa-docker/README.md`](../images/games/asa-docker/README.md) |
-| `caaarrrlll/fluxer-aio` | Fluxer chat server (**being replaced**, see below) | [`images/apps/fluxer-aio/README.md`](../images/apps/fluxer-aio/README.md) |
-
-Fluxer itself now runs from **Fluxer's official image** (`ghcr.io/fluxerapp/fluxer`,
-not built here) with the template `templates/fluxer.xml`: setup, backups,
-updates and rollback in [`fluxer.md`](fluxer.md). fluxer-aio is retired once
-that is in use (ROADMAP item 26).
 | `caaarrrlll/wine-baseimage`, `caaarrrlll/debian-slim-baseimage` | Base images (not run directly) | — |
+
+Apps that run from an upstream image have only a template here; their
+procedures are in their own guide. **Fluxer** runs from Fluxer's official
+image (`ghcr.io/fluxerapp/fluxer`, not built here) with
+`templates/fluxer.xml`: setup, backups, updates and rollback in
+[`fluxer.md`](fluxer.md). (The former `caaarrrlll/fluxer-aio` image was
+retired on 2026-12-13.)
 
 ---
 
@@ -38,7 +39,7 @@ images**). Nobody builds them on their own computer. A build happens:
 - **when a change is pushed** to the `main` branch (only the images whose
   files changed, plus the images built on top of them);
 - **monthly**, on the 2nd at 04:23 UTC: everything built on Debian is
-  rebuilt (Debian → Wine → ASA, and fluxer-aio) to pick up Debian security
+  rebuilt (Debian → Wine → ASA) to pick up Debian security
   fixes;
 - **when started by hand** (section 2).
 
@@ -65,9 +66,8 @@ build needs.
 
 1. GitHub → **Actions** → **Build and push images** → **Run workflow**.
 2. Branch: `main`. Options:
-   - **images:** `all` (default) rebuilds Debian → Wine → ASA and
-     fluxer-aio; or name images, comma separated, e.g. `fluxer-aio` or
-     `asa-wine`. Images built on a named one are rebuilt too (naming
+   - **images:** `all` (default) rebuilds Debian → Wine → ASA; or name
+     images, comma separated, e.g. `asa-wine`. Images built on a named one are rebuilt too (naming
      `wine-base` also rebuilds `asa-wine`). The names are in
      `.github/images.json`; the unused Fedora image builds only when named
      (`fedora-base`).
@@ -78,7 +78,7 @@ build needs.
    failed image; the previous version is still on `latest`.
 
 Command-line alternative (GitHub CLI, if installed and logged in):
-`gh workflow run build-images.yml --ref main -f images=fluxer-aio`.
+`gh workflow run build-images.yml --ref main -f images=asa-wine`.
 
 ## 3. Update a running container on Unraid
 
@@ -95,12 +95,8 @@ Image-specific rules:
 - **ASA:** all ASA containers share one server install. **Stop all ASA
   containers first**, update them, then start them **one at a time**. Never
   update while a game update is pending. See the ASA README.
-- **fluxer-aio:** Fluxer migrates its database when a new **Fluxer release**
-  starts. The container backs up and validates the database **itself** before
-  that happens; if the backup fails, Fluxer does not start and the log says
-  why (fluxer-aio README, "Backups"). After the update the container should
-  show **healthy** within 10 minutes; only then is the release recorded as
-  good and old backups cleaned up.
+- **Fluxer:** updating is a version change in its template, with a backup
+  first: see [`fluxer.md`](fluxer.md), "Updating".
 
 ## 4. Roll back to an earlier image
 
@@ -110,7 +106,7 @@ Use this when a new image misbehaves. Nothing needs to be built.
 
 1. GitHub → **Actions** → **Retag image** → **Run workflow**.
 2. Fill in:
-   - **Image:** the image name, e.g. `asa-wine` or `fluxer-aio`
+   - **Image:** the image name, e.g. `asa-wine`
    - **Source tag:** `previous` (one step back), or a date / `sha-` tag
      (see Docker Hub for the list)
    - **Target tag:** `latest`
@@ -133,38 +129,21 @@ next push to its files, or the **monthly rebuild on the 2nd**), which moves
 
 ### 4c. What a rollback does not undo
 
-- **Data is not rolled back.** Game saves, the shared ASA install and
-  fluxer-aio's database and files stay as they are.
-- **fluxer-aio across Fluxer releases:** if the newer release already
-  migrated the database, an older image may not work with it. Restore the
-  backup the container took before the update (fluxer-aio README,
-  "Backups" → "Restore a backup") together with the older image.
+- **Data is not rolled back.** Game saves and the shared ASA install stay as
+  they are. (Fluxer has its own rollback with backups: [`fluxer.md`](fluxer.md).)
 
-## 5. Fluxer release updates
+## 5. Fluxer updates
 
-> **Changed 2026-12-01:** Fluxer no longer publishes the Compose bundle this
-> workflow follows, so the **Fluxer release watch** is disabled and
-> fluxer-aio gets no new Fluxer releases. With the official image, updating
-> Fluxer is a tag change in the template: see [`fluxer.md`](fluxer.md),
-> "Updating". The steps below only apply to fluxer-aio until it is retired.
-
-New Fluxer releases arrive as a **pull request** on GitHub, opened by the
-**Fluxer release watch** workflow (every Monday, or Actions → **Fluxer
-release watch** → **Run workflow**). Nothing changes until it is merged.
-
-1. Read the pull request: it lists the changed images and settings, and says
-   whether its test build passed.
-2. Nothing to back up by hand: the container backs up the database before
-   the new release starts (keep your usual appdata backups).
-3. **Merge** the pull request. This starts a fluxer-aio build (section 1).
-4. When the build is green, update the container (section 3).
-5. If it misbehaves: roll back (section 4) and restore the pre-update
-   backup (4c).
+Fluxer is not built here any more: it runs from Fluxer's official image,
+and an update is a version change in its template, with a backup first.
+Steps in [`fluxer.md`](fluxer.md), "Updating" and "Rollback". (Until
+2026-12-13 a **Fluxer release watch** workflow opened pull requests for the
+retired fluxer-aio image; it was removed.)
 
 ## 6. Set up an image on Unraid (first time)
 
 1. Copy the image's template from this repository's `templates/` folder
-   (e.g. `templates/fluxer-aio.xml`) to the Unraid flash drive folder
+   (e.g. `templates/asa-wine.xml`) to the Unraid flash drive folder
    `/boot/config/plugins/dockerMan/templates-user/`, renamed to
    `my-<name>.xml`.
 2. Unraid → **Docker** → **Add Container** → choose the template.
@@ -179,17 +158,9 @@ own filled-in copies on your server.
 ## 7. When something looks wrong
 
 - **Container log:** Unraid → Docker → container icon → **Logs**.
-- **Health:** fluxer-aio shows *healthy* / *unhealthy* in the Docker tab; its
-  log names the failing part.
+- **Health:** containers with a health check (e.g. Fluxer) show *healthy* /
+  *unhealthy* in the Docker tab.
 - **Builds:** GitHub → Actions → the run → the red step shows the error.
-- **fluxer-aio stops right after an update** with `pre-update backup
-  FAILED … Fluxer was NOT started`: the database could not be backed up
-  (Postgres down, wrong password, or a Postgres server newer than the
-  image's backup client). Fix the cause and restart, or roll back the image.
-  Nothing was migrated.
-- **`CORRUPT` warning about a backup** in the fluxer-aio log: a kept backup
-  changed on disk. It is kept and marked; check the disk, and take a new
-  backup (`docker exec fluxer-aio fluxer-aio-backup`).
 - **ASA container sleeps after `SteamCMD update failed again after the
   retry`:** the automatic `state is 0x6` fix (rename `steamapps`, retry once)
   did not help. Check the SteamCMD lines above it in the log (disk space,

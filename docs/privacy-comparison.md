@@ -84,6 +84,12 @@ services.
 
 ## Part 3: self-hosted Fluxer (fluxer-aio)
 
+> **2026-12-13:** fluxer-aio was retired; self-hosted Fluxer now runs from
+> Fluxer's official image (`templates/fluxer.xml`, `docs/fluxer.md`). The
+> outside contacts below are the same in the official image (STUN default,
+> Klipy/YouTube keys, link previews, push relay); its update check is off by
+> default (`FLUXER_UPDATE_CHECK`).
+
 Sources: our own image (`images/apps/fluxer-aio`: `upstream/env/*.env`,
 `rootfs/`, README, template) and Fluxer's [push relay](https://fluxer.com/push-relay),
 [self-host](https://fluxer.com/selfhost), [roadmap](https://fluxer.com/roadmap)

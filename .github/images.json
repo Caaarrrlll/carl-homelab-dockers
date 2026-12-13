@@ -24,11 +24,6 @@
       "image": "asa-wine",
       "parent": "wine-base"
     },
-    "fluxer-aio": {
-      "context": "images/apps/fluxer-aio",
-      "image": "fluxer-aio",
-      "parent": "debian-base"
-    },
     "fedora-base": {
       "context": "images/systems/fedora-base",
       "image": "fedora-baseimage",

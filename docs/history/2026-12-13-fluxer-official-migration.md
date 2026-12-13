@@ -1,8 +1,14 @@
 # Plan: fluxer-aio → official Fluxer image
 
-ROADMAP item 26. Working document, started 2026-12-01. When the migration is
-done, condense it into `HISTORY.md` and move this file to
-`docs/history/<date>-fluxer-official-migration.md`.
+ROADMAP item 26. Started 2026-12-01, **done 2026-12-13** (archived; summary
+in `HISTORY.md`). Outcome: the official image runs on Unraid with a fresh
+start on a new database (`fluxer2`) on the shared PostgreSQL 18; Klipy and
+YouTube keys set; push relay accepted; fluxer-aio retired on Unraid and in
+the repo (image folder, template, CI entry and release watch removed; its
+README and audit archived next to this file). Not done, by decision: the
+nightly database dump (self-hosted Fluxer not in use yet). Still open on
+Unraid: dropping the old `fluxer` database and renaming `fluxer2` to
+`fluxer` (step 7), whenever convenient.
 
 ## Why
 

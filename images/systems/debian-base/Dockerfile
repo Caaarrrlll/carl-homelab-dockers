@@ -1,4 +1,4 @@
-# Slim Debian base image: the base of the Wine and fluxer-aio images.
+# Slim Debian base image: the base of the Wine image.
 FROM debian:trixie-slim
 
 # --- Labels ------------------------------------------------------------------

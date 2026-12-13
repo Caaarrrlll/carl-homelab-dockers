@@ -5,10 +5,10 @@ your own reverse proxy and with your own PostgreSQL, using the bare template
 [`templates/fluxer.xml`](../templates/fluxer.xml). Fluxer's documentation:
 <https://docs.fluxer.com/operator/docker/>.
 
-This replaces `caaarrrlll/fluxer-aio`: Fluxer stopped publishing the Compose
-bundle that image was built from and now ships one official container that
-does the same (ROADMAP item 26, plan in
-[`fluxer-official-migration.md`](fluxer-official-migration.md)).
+This replaced `caaarrrlll/fluxer-aio` (retired 2026-12-13): Fluxer stopped
+publishing the Compose bundle that image was built from and now ships one
+official container that does the same (ROADMAP item 26, migration record in
+[`history/2026-12-13-fluxer-official-migration.md`](history/2026-12-13-fluxer-official-migration.md)).
 
 Placeholders: `<domain>` (your Fluxer domain), `<unraid-ip>`, `<host-port>`
 (the host port for Fluxer's HTTP), `<pg-container>` (your PostgreSQL

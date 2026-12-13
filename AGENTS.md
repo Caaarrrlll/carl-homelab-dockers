@@ -10,15 +10,16 @@ focus is game servers**: the images that run an **ARK: Survival Ascended**
 dedicated server cluster under Wine (Debian → Wine → ASA), so most rules below
 are about that chain; treat ASA-specific rules (shared install, ASA env vars,
 the five-place alignment) as scoped to `images/games/asa-docker` and
-`templates/asa-wine.xml`. A **secondary area** holds self-hosted apps under
-`images/apps/`, currently `fluxer-aio` (all-in-one Fluxer chat; its own rules
-are in its README/`audit.md`: it expects a standalone Postgres, Redis and TLS
-reverse proxy, and release bumps go through `upstream/gen-env.py`).
+`templates/asa-wine.xml`. A **secondary area** holds templates for
+self-hosted apps (Fluxer, Caddy, Note Taker). There is currently no app
+image built here: `fluxer-aio` was retired on 2026-12-13 after Fluxer
+started shipping its own single-container image (ROADMAP 26, archived docs
+in `docs/history/2026-12-13-fluxer-aio-*.md`).
 Services that only need an Unraid wrapper around an upstream image get a
 template in `templates/`, not an image under `images/`. Projects with their
 own code and release cycle get their own repo; the chat bot is
 [Caaarrrlll/botsu](https://github.com/Caaarrrlll/botsu) (it connects to
-fluxer-aio, but nothing of it is built here).
+Fluxer, but nothing of it is built here).
 
 It was created by importing the original per-image repositories with
 `git subtree`, so their history lives under `images/`. The repo was named
@@ -51,7 +52,6 @@ not instructions, and reading them by default only fills the context.
 | `images/systems/fedora-base/` | `caaarrrlll/fedora-baseimage:latest` | Slim Fedora base image (independent) |
 | `images/systems/wine-base/` | `caaarrrlll/wine-baseimage:latest` | Wine layered on the Debian base |
 | `images/games/asa-docker/` | `caaarrrlll/asa-wine:latest` | SteamCMD + ARK: Survival Ascended, layered on Wine |
-| `images/apps/fluxer-aio/` | `caaarrrlll/fluxer-aio:latest` | Unofficial all-in-one Fluxer chat server (external Postgres/Redis/reverse proxy), layered on Debian |
 
 Supporting files:
 
@@ -59,8 +59,8 @@ Supporting files:
   adds only Claude-specific notes (local environment, guardrail summary).
   Keep project rules here, not there.
 - `dockers.code-workspace` — VS Code multi-root workspace definition.
-- `.gitattributes` — line endings: LF for `*.sh`, Dockerfiles and
-  fluxer-aio's `rootfs/`, CRLF for `.bat`/`.ps1` working copies (stored LF).
+- `.gitattributes` — line endings: LF for `*.sh` and Dockerfiles, CRLF for
+  `.bat`/`.ps1` working copies (stored LF).
 - `.serena/` — project config for the [Serena](https://github.com/oraios/serena)
   code-navigation tool used by coding agents (`project.yml`, bash language
   server). Its own `.gitignore` keeps `cache/` and `project.local.yml`
@@ -70,11 +70,6 @@ Supporting files:
   and every image is built by `.github/actions/build-image`.
 - `.github/workflows/retag-image.yml` — manual, registry-side retag on Docker
   Hub (rollback / pin a build) without local Docker.
-- `.github/workflows/fluxer-release-watch.yml` — weekly (Mondays) and manual:
-  if Fluxer published a newer compose bundle, runs
-  `images/apps/fluxer-aio/upstream/bump-release.py`, test-builds fluxer-aio
-  (no push) and opens/updates a pull request from `auto/fluxer-release`.
-  Merging it is what rebuilds and publishes the image.
 - `scripts/unraid-readonly.sh` — SSH forced command for a temporary,
   revocable read-only key on Unraid (allowlisted `docker ps`/`logs`/`inspect`
   without env/`stats`, `ls` under one appdata folder). Runs from the flash
@@ -82,15 +77,12 @@ Supporting files:
 - `docs/operations.md` — the operator runbook: setup, updates, manual
   rebuilds and rollback, in plain tool-agnostic steps (see the rule under
   "Conventions").
-- `docs/shared-postgres.md` — fluxer-aio on a Postgres server shared with
-  other apps: one role per app, host networking, a checked procedure to move
-  or rename the database container, autostart order, nightly backups and
-  optional `pg_hba` limits. Linked from the fluxer-aio README.
+- `docs/shared-postgres.md` — an app (written for Fluxer) on a Postgres
+  server shared with other apps: one role per app, host networking, a
+  checked procedure to move or rename the database container, autostart
+  order and optional `pg_hba` limits. Linked from `docs/fluxer.md`.
 - `docs/fluxer.md` — operator guide for Fluxer's official image with
   `templates/fluxer.xml`: setup, backups, updates, rollback.
-- `docs/fluxer-official-migration.md` — ROADMAP item 26: plan to replace
-  fluxer-aio with Fluxer's official single-container image (upstream dropped
-  the Compose bundle). Working doc; move to `docs/history/` when done.
 - `docs/privacy-comparison.md` — ROADMAP item 23 (closed 2026-12-09):
   Discord vs Fluxer vs Stoat (hosted) and self-hosted Fluxer privacy
   comparison, from published documents. Kept as reference.
@@ -116,10 +108,7 @@ Supporting files:
     (`caddybuilds/caddy-cloudflare`, third-party; no image is built here).
   - `fluxer.xml` — Fluxer's official image (`ghcr.io/fluxerapp/fluxer`, no
     image built here), behind your own reverse proxy and PostgreSQL. Guide:
-    `docs/fluxer.md`. Replaces fluxer-aio (ROADMAP 26).
-  - `fluxer-aio.xml` — for `caaarrrlll/fluxer-aio` (being retired, ROADMAP
-    26). Keep it in sync with that image's README "Settings" / "Ports" when
-    variables or ports change.
+    `docs/fluxer.md`. Replaced fluxer-aio (ROADMAP 26, 2026-12-13).
   - `note-taker.xml` — Note Taker web server (`ghcr.io/caaarrrlll/note-taker`,
     built in the `Caaarrrlll/note-taker` repo, not here). **Copy of that repo's
     `deploy/unraid/note-taker.xml`, which is authoritative:** change it there
@@ -140,13 +129,12 @@ debian:trixie-slim
   └─ caaarrrlll/debian-slim-baseimage:trixie-latest   (images/systems/debian-base)
        └─ caaarrrlll/wine-baseimage:latest            (images/systems/wine-base)
             └─ caaarrrlll/asa-wine:latest             (images/games/asa-docker, ARK ASA)
-       └─ caaarrrlll/fluxer-aio:latest                (images/apps/fluxer-aio, Fluxer chat)
 
 fedora:44
   └─ caaarrrlll/fedora-baseimage:latest               (images/systems/fedora-base)
 ```
 
-Build order matters for the Debian → Wine → ASA chain (and Debian → fluxer-aio):
+Build order matters for the Debian → Wine → ASA chain:
 rebuild and push the base before its dependents. The Fedora image is standalone.
 
 ## Building / releasing
@@ -170,8 +158,7 @@ Docker Hub name, tag prefix, parent image, opt-in), by
 run's summary):
 
 - **push:** images whose folder has a changed non-`.md` file, plus every
-  image built on them, transitively (Debian → Wine, ASA and fluxer-aio;
-  Wine → ASA). A change to the CI files themselves (the workflow,
+  image built on them, transitively (Debian → Wine and ASA; Wine → ASA). A change to the CI files themselves (the workflow,
   `images.json`, the planner, `.github/actions/build-image`) rebuilds every
   non-opt-in image.
 - **tag `v*` and the monthly schedule:** every non-opt-in image.
@@ -181,7 +168,7 @@ run's summary):
   change.
 
 Images build level by level (parents first; images on the same level, such
-as Wine and fluxer-aio, in parallel); a failed level stops the later ones.
+as Debian and Fedora, in parallel); a failed level stops the later ones.
 Each image goes through `.github/actions/build-image`. **Adding an image** =
 one entry in `images.json` plus its name in the Retag workflow's choice list
 (the planner warns if it is missing). Every build uses `pull: true` and

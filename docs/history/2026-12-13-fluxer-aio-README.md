@@ -1,3 +1,10 @@
+> **Archived 2026-12-13.** fluxer-aio was retired: Fluxer stopped publishing the
+> Compose bundle it was built from, and the official image replaced it
+> (`templates/fluxer.xml`, `docs/fluxer.md`, ROADMAP 26). The image folder was
+> deleted; this is its last README/audit, kept for reference. Links in it may
+> point to files that no longer exist. Docker Hub tags `caaarrrlll/fluxer-aio:*`
+> remain.
+
 # fluxer-aio
 
 **Unofficial** all-in-one container for [Fluxer](https://github.com/fluxerapp/fluxer),

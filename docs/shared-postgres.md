@@ -1,13 +1,13 @@
-# fluxer-aio on a shared PostgreSQL server
+# Fluxer on a shared PostgreSQL server
 
-How to run fluxer-aio's database on a Postgres server that other apps use
-too, how to move or rename that server's container without losing data, and
-how to take nightly Fluxer backups. Written for Unraid; the SQL and shell
-commands work anywhere.
+How to run Fluxer's database on a Postgres server that other apps use too,
+and how to move or rename that server's container without losing data.
+Written for Unraid and for Fluxer's official image; the SQL and shell
+commands work anywhere, and the moving procedure fits any app. (Written
+first for the retired fluxer-aio image; updated 2026-12-13.)
 
-This guide only adds what the fluxer-aio README doesn't cover. Read its
-[Requirements](../images/apps/fluxer-aio/README.md#requirements) and
-[Backups](../images/apps/fluxer-aio/README.md#backups) sections first.
+This guide only adds what [`fluxer.md`](fluxer.md) doesn't cover. Read its
+"Setup" and "Backups" sections first.
 
 Placeholders used below:
 
@@ -28,9 +28,8 @@ shared server. Immich needs the vector extensions in it; plain `postgres:18`
 breaks Immich. Fluxer needs no extensions and runs fine on it.
 
 Trade-off: Immich decides the Postgres major version and the tag. Follow
-Immich's upgrade notes when you change the tag. fluxer-aio's backup client is
-PostgreSQL 18, so before the server moves to a newer major version, update
-fluxer-aio first (see the README's "Postgres version" note).
+Immich's upgrade notes when you change the tag. Fluxer needs PostgreSQL 14
+or later (confirmed working on 18).
 
 ## 2. One role and one database per app
 
@@ -52,7 +51,7 @@ it off is optional.
 
 Set the Postgres container's **Network Type** to **Host**. Postgres then
 listens on the host's port 5432, and every app connects to
-`<unraid-ip>:5432` (in fluxer-aio: `DATABASE_URL`). Apps then don't depend on
+`<unraid-ip>:5432` (in Fluxer: `FLUXER_POSTGRES_URL`). Apps then don't depend on
 the container's name or a Docker network, so renaming or recreating the
 database container doesn't touch Fluxer's settings.
 
@@ -76,16 +75,8 @@ mkdir -p "$BK"
 
 ### Step 1: Fluxer backup
 
-While fluxer-aio is still running, take a checked backup of its database:
-
-```bash
-docker exec fluxer-aio fluxer-aio-backup create before-pg-move
-docker exec fluxer-aio fluxer-aio-backup list
-```
-
-The new backup must show `verified`. It is a `pg_dump -Fc` archive that was
-already checked with `pg_restore --list` and a full read-back. Without
-fluxer-aio's tool, the manual equivalent is:
+Take a checked dump of Fluxer's database (plus Fluxer's own backup, see
+[`fluxer.md`](fluxer.md), "Backups"):
 
 ```bash
 docker exec <pg-container> pg_dump -U postgres -Fc fluxer > "$BK/fluxer.dump"
@@ -94,7 +85,7 @@ docker exec -i <pg-container> pg_restore --list < "$BK/fluxer.dump" | head
 
 ### Step 2: Stop the apps
 
-Stop every container that uses the database (fluxer-aio, Immich, …). Leave
+Stop every container that uses the database (Fluxer, Immich, …). Leave
 Postgres running. From here on nothing writes to the database, so the
 counts compared in step 3 must match exactly.
 
@@ -224,7 +215,7 @@ docker exec <pg-container> psql -U postgres -c "
 ```
 
 Expect a `fluxer | fluxer` row, plus a row for each other app. Also check
-that fluxer-aio becomes `healthy` (README, "Logs and health").
+that Fluxer becomes `healthy` in the Docker tab.
 
 **Rollback:** stop the apps and Postgres, point the data path back to
 `$OLD`, start Postgres, then the apps. Delete `$OLD` only after a few days of
@@ -238,54 +229,21 @@ The apps fail on start-up if Redis or Postgres isn't ready yet. In Unraid →
 1. Redis
 2. Postgres, with a **wait** of about 15 seconds (the field next to its
    autostart switch, in Advanced View)
-3. The apps (fluxer-aio, Immich, …)
+3. The apps (Fluxer, Immich, …)
 
-## 6. Nightly Fluxer backups
+## 6. Backups
 
-fluxer-aio backs itself up before every Fluxer update. For a nightly backup
-as well:
+Fluxer's own backups don't include an external database, so back up both,
+at about the same time: Fluxer's scheduled backups (template setting
+**Backup Schedule**) and a dump of its database, for example nightly with a
+User Script:
 
-1. Map `/data/backups` to a private backup share (template field
-   **Backups**; see the README's "Keeping backups elsewhere" before changing
-   it on an existing install).
-2. Install the **User Scripts** plugin and add a script with this content:
+```bash
+docker exec <pg-container> pg_dump -U postgres -Fc fluxer > "<backup-share>/fluxer-db-$(date +%F).dump"
+```
 
-   ```bash
-   #!/bin/bash
-   # Nightly Fluxer database backup with an Unraid notification on failure
-
-   alert() {
-       /usr/local/emhttp/webGui/scripts/notify \
-           -e "Fluxer backup" \
-           -s "Fluxer backup FAILED" \
-           -d "$1" \
-           -i alert
-       echo "FAILED: $1"
-       exit 1
-   }
-
-   # Only back up a running container
-   if [ "$(docker inspect -f '{{.State.Running}}' fluxer-aio 2>/dev/null)" != "true" ]; then
-       alert "fluxer-aio is not running; no backup taken"
-   fi
-
-   # Create and verify a backup
-   if ! docker exec fluxer-aio fluxer-aio-backup create nightly; then
-       alert "fluxer-aio-backup create failed; check: docker exec fluxer-aio fluxer-aio-backup list"
-   fi
-
-   # Apply the retention rules
-   docker exec fluxer-aio fluxer-aio-backup prune
-   ```
-
-3. Schedule it **before** the mover runs (Unraid's default mover time is
-   03:40), e.g. custom schedule `0 3 * * *`.
-
-**Retention and update backups.** `prune` keeps the newest **3 verified**
-backups, whatever their label. With a nightly backup, the backup taken
-before a Fluxer update is therefore deleted after three nights. If you want
-to keep it longer, copy it somewhere else, or let your backup job keep older
-copies of the share.
+Details and restore steps: [`fluxer.md`](fluxer.md), "Backups" and
+"Rollback".
 
 ## 7. Optional: limit who can connect
 
