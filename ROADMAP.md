@@ -354,7 +354,12 @@ systematic, not random. The automatic rename + retry handles it, at the
 cost of a full verify and a ~15 GB download per game update. **Built
 2026-12-12 (not pushed yet, maintainer):** step 1 now moves SteamCMD's
 `appcache` aside and retries before step 2 renames `steamapps`; the log
-says which step fixed it. Test at the next game update.
+says which step fixed it. **Tested 2026-12-13 (Lost Colony, next game
+update): clearing the appcache did NOT help** (the retry failed the same
+way within ~7 s); the `steamapps` rename then took over as before. So the
+cause is in `steamapps` itself, not SteamCMD's cache. The appcache step
+costs only ~7 s but does nothing; remove it with the next image change
+(maintainer to confirm).
 
 Earlier guess (before the evidence above): state `0x6` = "update
 required" + "fully installed" with an update job that never starts

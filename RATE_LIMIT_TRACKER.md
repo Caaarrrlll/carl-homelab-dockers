@@ -105,9 +105,12 @@ separate test container. Real paths/names stay out of the repo.
   committed locally, NOT pushed (maintainer)
 - [✓] 6a. Pushed `430400e` (2026-12-12); the push's head commit had
   `[skip ci]`, so built by hand: run 48979875101 (`images=asa-wine`) green
-- [⏳] 6b. Test at the next game update (servers pick up the image at their
-  next recreate/Force Update): log shows `Fixed by clearing the appcache`, or
-  falls through to the rename. Then close ROADMAP 22
+- [✓] 6b. Tested 2026-12-13 (Lost Colony, verified via read-only logs):
+  `0x6` -> appcache moved -> retry failed again (`Clearing the appcache did
+  not help`) -> steamapps renamed -> verify + download. The cache is not
+  the cause
+- [⏳] 7. Confirm the fallback finished (`Success!`, new ARK version), then
+  close ROADMAP 22; maintainer decides whether to drop the appcache step
 - [⏳] 5. Maintainer: test the new image on the test container
 - [✓] 6. Done 2026-12-11 (maintainer): live install renamed to the final
   folder name, all templates switched, test copy deleted, maps confirmed in
