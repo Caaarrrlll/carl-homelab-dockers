@@ -6,9 +6,10 @@ start on a new database (`fluxer2`) on the shared PostgreSQL 18; Klipy and
 YouTube keys set; push relay accepted; fluxer-aio retired on Unraid and in
 the repo (image folder, template, CI entry and release watch removed; its
 README and audit archived next to this file). Not done, by decision: the
-nightly database dump (self-hosted Fluxer not in use yet). Still open on
-Unraid: dropping the old `fluxer` database and renaming `fluxer2` to
-`fluxer` (step 7), whenever convenient.
+nightly database dump (self-hosted Fluxer not in use yet). Step 7 done
+2026-12-13: old `fluxer` database dropped, `fluxer2` renamed to `fluxer`,
+template URL updated; Fluxer healthy afterwards (verified via read-only
+access).
 
 ## Why
 
