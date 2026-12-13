@@ -10,6 +10,21 @@ roadmap. Item numbers are never reused.
 
 ---
 
+## 22. ASA: SteamCMD "state is 0x6" update failures (closed 2026-12-13)
+
+On the first game update after every fresh install, SteamCMD ended with
+`Error! App '2430930' state is 0x6 after update job.` without downloading
+anything (manifest: `StateFlags 6`, `UpdateResult 6`, `BytesToDownload 0`,
+target build newer), and the server started on the old game version. Seen
+2026-11-26, 12-05, 12-11, 12-12 and 12-13. Fix (`a37de8f`): `start-server.sh`
+holds an `flock` around SteamCMD (cluster servers update one at a time); on
+`0x6` it renames `steamapps` to `steamapps.bad-<date-time>` and retries
+once, else sleep mode instead of starting on old files. Recovered by itself
+on Unraid 2026-12-12 (ARK 101.9 -> 101.22) and 2026-12-13 (101.22 ->
+101.26). Clearing SteamCMD's `appcache` first was tried (`430400e`) and did
+not help, so it was removed again. Cost per game update: a full verify and
+a ~15 GB download.
+
 ## 25. ASA: stop ends in exit 137 (closed 2026-12-09, accepted)
 
 Every stop saved the world, then Docker hard-killed the container at the

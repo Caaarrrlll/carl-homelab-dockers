@@ -143,38 +143,17 @@ run_server_update
 # --- Recover from "state is 0x6" (ROADMAP 22) --------------------------------------------
 # SteamCMD ends with "Error! App '<id>' state is 0x6 after update job."
 # without downloading anything on the first game update after a fresh
-# install (seen 2026-12-05, -11 and -12). Two steps, cheapest first:
+# install (seen 2026-12-05, -11, -12 and -13). Clearing SteamCMD's own
+# appcache was tested on 2026-12-13 and does not help; the stuck state is in
+# steamapps. Fix: rename steamapps (kept for finding the cause; at most one
+# old copy is kept) and run the update once more. SteamCMD then verifies the
+# whole install and downloads the update (~15 GB).
 #
-# 1. Move SteamCMD's own app-info cache (STEAMCMD_DIR/appcache) aside and run
-#    the update again. If stale cached app info is the cause, this only
-#    downloads the changed files. At most one old copy (appcache.bad-*) is
-#    kept.
-# 2. If it still fails: rename steamapps (kept for finding the cause; at most
-#    one old copy) and run the update once more. SteamCMD then verifies the
-#    whole install and downloads the update (~15 GB). This step is known to
-#    work.
-#
-# If that fails too, ARK is not started on old files: the container goes to
-# sleep mode (exiting would make Docker restart it and run SteamCMD again in
-# a loop). It keeps holding the SteamCMD lock while it sleeps, so the other
-# servers wait instead of renaming steamapps again (which would throw away
-# the evidence) and starting on old files.
-
-if update_failed_0x6; then
-    APPCACHE_BAD="${STEAMCMD_DIR}/appcache.bad-$(date +%Y-%m-%d-%H%M%S)"
-    echo "---SteamCMD state 0x6: moving SteamCMD's appcache to $(basename "${APPCACHE_BAD}") and retrying---"
-    rm -rf "${STEAMCMD_DIR}"/appcache.bad-*
-    if [ -d "${STEAMCMD_DIR}/appcache" ]; then
-        mv "${STEAMCMD_DIR}/appcache" "${APPCACHE_BAD}"
-    fi
-    run_server_update
-
-    if update_failed_0x6; then
-        echo "---Clearing the appcache did not help---"
-    else
-        echo "---Fixed by clearing the appcache (no full re-download needed)---"
-    fi
-fi
+# If the retry fails too, ARK is not started on old files: the container
+# goes to sleep mode (exiting would make Docker restart it and run SteamCMD
+# again in a loop). It keeps holding the SteamCMD lock while it sleeps, so
+# the other servers wait instead of renaming steamapps again (which would
+# throw away the evidence) and starting on old files.
 
 if update_failed_0x6; then
     STEAMAPPS_BAD="${SERVER_DIR}/steamapps.bad-$(date +%Y-%m-%d-%H%M%S)"

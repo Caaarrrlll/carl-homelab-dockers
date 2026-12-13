@@ -217,16 +217,11 @@ before ARK starts. All cluster servers share one install, so:
 - **`state is 0x6` is fixed automatically.** On the first game update after
   a fresh install, SteamCMD ends with
   `Error! App '2430930' state is 0x6 after update job.` without downloading
-  anything. The container then fixes it in up to two steps, cheapest first:
-  1. It moves SteamCMD's own cache (`<steamcmd>/appcache`) to
-     `appcache.bad-<date-time>` and runs the update again. If that works, the
-     log says `Fixed by clearing the appcache` and only the changed files are
-     downloaded.
-  2. If not, it renames `steamapps` to `steamapps.bad-<date-time>` and runs
-     the update once more: SteamCMD verifies the whole install (~15 GB read)
-     and downloads the update, so this start takes several minutes longer.
-
-  Only the newest `appcache.bad-*` and `steamapps.bad-*` are kept.
+  anything. The container then renames `steamapps` to
+  `steamapps.bad-<date-time>` (only the newest one is kept) and runs the
+  update once more: SteamCMD verifies the whole install (~15 GB read) and
+  downloads the update, so this start takes several minutes longer. The
+  renamed folder holds only a few KB (the manifest and empty folders).
 - **If the retry fails too,** ARK is not started on old files: the container
   goes to sleep mode (and keeps the lock, so the other servers wait). Read the
   SteamCMD output in its log, fix the cause, then restart it.

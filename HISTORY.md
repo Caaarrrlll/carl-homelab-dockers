@@ -9,6 +9,18 @@ and referenced from this file.
 
 
 
+
+## 2026-12-13 — ASA: automatic recovery from SteamCMD "state is 0x6"
+
+- **Why:** every first game update after a fresh install failed with
+  `state is 0x6` and the servers started on the old game version; the fix
+  was a manual delete of `steamapps`.
+- **What:** SteamCMD runs under a lock (one server at a time on the shared
+  install); on `0x6` the container renames `steamapps` and retries once,
+  and sleeps instead of starting on old files if that fails. Confirmed on
+  Unraid on 2026-12-12 and 2026-12-13. A cheaper first step (clearing
+  SteamCMD's `appcache`) was tested and didn't help, so it was removed.
+  ROADMAP 22 closed.
 ## 2026-12-09 — Roadmap tidy-up
 
 - **ROADMAP 14 (Wine vs Proton) closed** by the maintainer: no benefit in
