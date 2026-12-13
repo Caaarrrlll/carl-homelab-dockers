@@ -109,8 +109,10 @@ separate test container. Real paths/names stay out of the repo.
   `0x6` -> appcache moved -> retry failed again (`Clearing the appcache did
   not help`) -> steamapps renamed -> verify + download. The cache is not
   the cause
-- [⏳] 7. Confirm the fallback finished (`Success!`, new ARK version), then
-  close ROADMAP 22; maintainer decides whether to drop the appcache step
+- [✓] 7. Fallback finished 2026-12-13 08:52 UTC: `Success! App '2430930'
+  fully installed.`, ARK 101.22 -> 101.26 (verified via read-only logs)
+- [⏳] 8. Maintainer: OK to drop the (useless) appcache step at the next image
+  change? Then close ROADMAP 22
 - [⏳] 5. Maintainer: test the new image on the test container
 - [✓] 6. Done 2026-12-11 (maintainer): live install renamed to the final
   folder name, all templates switched, test copy deleted, maps confirmed in
