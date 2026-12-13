@@ -11,18 +11,6 @@ Legend: `[ ]` pending · `[•]` in progress (list the files it touches) · `[�
 done and verified · `[✗]` dropped (say why) · `[⏳]` waiting on the maintainer
 (live Unraid action or decision).
 
-## Active task — add the Note Taker template (2026-12-02)
-
-From a handover by the note-taker session. Source of truth:
-`deploy/unraid/note-taker.xml` in `Caaarrrlll/note-taker` (`master`, commit `8946631`).
-
-- [✓] 1. Add `templates/note-taker.xml`: copied as is, only the header comment adapted
-  - body checked identical to note-taker `origin/master` (diff without the comment)
-- [✓] 2. Listed in `README.md` and `AGENTS.md` (`templates/`); 0.3.0 caveat in AGENTS.md
-- [✓] 3. Verified 2026-12-02: XML parses (7 configs); grep for server-specific
-  values found none; `git diff --check` clean; LF endings. Not tested on Unraid.
-- [⏳] 4. Maintainer: commit when ready (doc/template-only, `[skip ci]`)
-
 ## Active task — ROADMAP 26: fluxer-aio → official Fluxer image (2026-12-01)
 
 Plan: `docs/fluxer-official-migration.md`. fluxer-aio is off and unused.

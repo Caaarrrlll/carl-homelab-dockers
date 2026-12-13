@@ -9,6 +9,21 @@ move its checklist section here, newest first.
 
 ---
 
+## Add the Note Taker template (done 2026-12-02, committed 2026-12-05)
+
+From a handover by the note-taker session. Source of truth:
+`deploy/unraid/note-taker.xml` in `Caaarrrlll/note-taker` (`master`, commit `8946631`).
+
+- [✓] 1. Add `templates/note-taker.xml`: copied as is, only the header comment adapted
+  - body checked identical to note-taker `origin/master` (diff without the comment)
+- [✓] 2. Listed in `README.md` and `AGENTS.md` (`templates/`); 0.3.0 caveat in AGENTS.md
+- [✓] 3. Verified 2026-12-02: XML parses (7 configs); grep for server-specific
+  values found none; `git diff --check` clean; LF endings. Not tested on Unraid.
+- [✓] 4. Committed 2026-12-05 in `5e2a9ba` (swept into a ROADMAP 22 doc commit
+  by `git add -A`; content unchanged, `[skip ci]`)
+
+---
+
 ## ROADMAP 22: SteamCMD "state is 0x6" (closed 2026-12-13)
 
 Test copy of the broken install made by the maintainer (2026-11-26):
