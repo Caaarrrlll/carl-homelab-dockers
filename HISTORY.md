@@ -11,7 +11,7 @@ and referenced from this file.
 
 
 
-## 2026-12-28 — Call of Duty servers added (not tested yet)
+## 2026-12-30 — Call of Duty servers added (not tested yet)
 
 - **Why:** the maintainer wants private Black Ops lobbies with friends who
   own the game (ROADMAP 27).

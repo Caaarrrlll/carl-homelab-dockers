@@ -9,7 +9,7 @@ makes two images:
 | `caaarrrlll/bo1-mp:latest` | Multiplayer | `multiplayer` | [`templates/bo1-mp.xml`](../../../templates/bo1-mp.xml) |
 | `caaarrrlll/bo1-zombies:latest` | Zombies | `zombies` | [`templates/bo1-zombies.xml`](../../../templates/bo1-zombies.xml) |
 
-**Status (2026-12-28): not built or tested yet.** See "First test".
+**Status (2026-12-30): built, not tested on Unraid yet.** See "First test".
 
 Image chain: `debian:trixie-slim` → `caaarrrlll/debian-slim-baseimage` →
 `caaarrrlll/wine-baseimage` → these images.
@@ -86,10 +86,10 @@ DLC for them.
 
 ## First test
 
-The images don't exist on Docker Hub until they are built. To build them from
-the branch without touching any other image:
+The first build ran on 2026-12-30. To rebuild from the branch without touching
+any other image:
 
-1. Push the branch `bo1-servers` to GitHub. This alone builds nothing.
+1. Push the changes to the branch `bo1-servers`. This alone builds nothing.
 2. GitHub → **Actions** → **Build and push images** → **Run workflow**.
    Branch: `bo1-servers`. **images:** `bo1-mp,bo1-zombies`.
 3. When the run is green, follow "Setup" for one server, then the other.

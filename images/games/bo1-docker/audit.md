@@ -8,16 +8,18 @@
 | Docker Hub images | `caaarrrlll/bo1-mp:latest` (target `multiplayer`), `caaarrrlll/bo1-zombies:latest` (target `zombies`) |
 | Base image | `caaarrrlll/wine-baseimage:latest` |
 | Build context | `images/games/bo1-docker/` |
-| Last audited | 2026-12-28 |
+| Last audited | 2026-12-30 |
 
 ## Current snapshot
 
-- **Not built and not tested yet** (no CI run, no run on Unraid).
+- **Built, not tested on Unraid yet.** First CI build 2026-12-30: run
+  52698022208 green, both images.
 - One Dockerfile; the two targets differ only in `GAME_MODE`, `CONFIG_FILE`,
   `PORT` and `MAX_CLIENTS`.
-- Installs `libfreetype6` and `libgnutls30t64` (amd64 + i386) and `xvfb`. The
-  libraries are only recommended by WineHQ's packages, and the Wine base
-  image installs without recommended packages.
+- Installs `libfreetype6` and `libgnutls30t64` (amd64 + i386) and `xvfb`. WineHQ
+  only recommends the two libraries, so they are named here instead of relying
+  on another package to bring them in (the build log shows i386 GnuTLS was
+  already in the base image).
 - `plutonium-updater` 0.4.5, SHA-256 pinned (calculated here; the project
   publishes no checksums). It updates `/data/plutonium` on every start.
 - `start.sh` (root) applies `UID`/`GID`/`UMASK` and the ownership of `/data`,
@@ -34,7 +36,7 @@
 
 | Date | Commit | Change | Notes |
 |---|---|---|---|
-| 2026-12-28 | _(this change)_ | First version | ROADMAP 27. `bash -n` and stubbed runs of `start-server.sh` only. |
+| 2026-12-30 | `4f88ed4` | First version | ROADMAP 27. DLC maps listed as comments in both default configs. `bash -n`, stubbed runs of `start-server.sh`, and a green CI build. |
 
 ## Known issues / follow-ups
 

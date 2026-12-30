@@ -21,8 +21,9 @@ Branch `bo1-servers`, pushed 2026-12-30 (maintainer). Not merged to `main`.
 - [✓] 3. Templates and docs — touching: `templates/bo1-*.xml`, README,
   AGENTS, `docs/operations.md`, ROADMAP, HISTORY
 - [✓] 4. Checks: `bash -n`, stubbed runs, planner, XML, redaction grep
-- [•] 5. DLC maps as comments in both configs; push the branch and build both
+- [✓] 5. DLC maps as comments in both configs; push the branch and build both
   images from it
+  - CI run 52698022208 green (2026-12-30); both images public on Docker Hub
 - [⏳] 5b. Maintainer: test both Black Ops servers on Unraid (steps in the image
   README, "First test")
 - [✓] 6. Call of Duty 4: `templates/cod4x.xml` and `docs/cod4x.md` for CoD4x's

@@ -248,14 +248,13 @@ RAM needs (especially for several servers) decide whether a Pi is big enough.
       but intact as the rollback until the new one has run for a while.
 
 ### 27. Call of Duty game servers (explore)
-**Status: ⏳ Black Ops 1 written, not built or tested (2026-12-28, branch
+**Status: ⏳ Black Ops 1 built, not tested (2026-12-30, branch
 `bo1-servers`).** Added 2026-12-27 (maintainer idea). **Call of
 Duty 4 (2007): ⏳ template and guide written, not tested** (2026-12-28). The
 other games stay 🔭 planning only.
 
 Black Ops 1 multiplayer and zombies are two images from one Dockerfile,
-`images/games/bo1-docker` (route 2 below). Next: review, build from the
-branch and test on Unraid (that folder's README, "First test").
+`images/games/bo1-docker` (route 2 below). Next: test on Unraid (that folder's README, "First test").
 
 Call of Duty 4 needs no image of ours: CoD4x publishes an official one that
 runs natively on Linux (`templates/cod4x.xml`, guide `docs/cod4x.md`). Next:
