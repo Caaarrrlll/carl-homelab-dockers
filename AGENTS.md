@@ -52,6 +52,7 @@ not instructions, and reading them by default only fills the context.
 | `images/systems/fedora-base/` | `caaarrrlll/fedora-baseimage:latest` | Slim Fedora base image (independent) |
 | `images/systems/wine-base/` | `caaarrrlll/wine-baseimage:latest` | Wine layered on the Debian base |
 | `images/games/asa-docker/` | `caaarrrlll/asa-wine:latest` | SteamCMD + ARK: Survival Ascended, layered on Wine |
+| `images/games/bo1-docker/` | `caaarrrlll/bo1-mp:latest`, `caaarrrlll/bo1-zombies:latest` | Call of Duty: Black Ops servers on Plutonium, layered on Wine (one Dockerfile, two targets) |
 
 Supporting files:
 
@@ -81,6 +82,8 @@ Supporting files:
   server shared with other apps: one role per app, host networking, a
   checked procedure to move or rename the database container, autostart
   order and optional `pg_hba` limits. Linked from `docs/fluxer.md`.
+- `docs/cod4x.md` — operator guide for a Call of Duty 4 (2007) server on
+  CoD4x's official image with `templates/cod4x.xml`.
 - `docs/fluxer.md` — operator guide for Fluxer's official image with
   `templates/fluxer.xml`: setup, backups, updates, rollback.
 - `docs/privacy-comparison.md` — ROADMAP item 23 (closed 2026-12-09):
@@ -104,8 +107,14 @@ Supporting files:
   - `asa-wine.xml` — for `caaarrrlll/asa-wine` (defaults for The Island,
     port slot 0). Keep it in sync when env vars, ports, volumes or Extra
     Parameters change; the maintainer applies the change to their own copies.
+  - `bo1-mp.xml`, `bo1-zombies.xml` — for the two Black Ops images; keep both
+    in sync with the Dockerfile defaults and the README in
+    `images/games/bo1-docker`.
   - `caddy.xml` — Caddy with the Cloudflare DNS module
     (`caddybuilds/caddy-cloudflare`, third-party; no image is built here).
+  - `cod4x.xml` — Call of Duty 4 (2007) server, CoD4x's official image
+    (`alexandercurl/cod4x-server`, no image built here). Guide:
+    `docs/cod4x.md`.
   - `fluxer.xml` — Fluxer's official image (`ghcr.io/fluxerapp/fluxer`, no
     image built here), behind your own reverse proxy and PostgreSQL. Guide:
     `docs/fluxer.md`. Replaced fluxer-aio (ROADMAP 26, 2026-12-13).
@@ -128,7 +137,9 @@ Supporting files:
 debian:trixie-slim
   └─ caaarrrlll/debian-slim-baseimage:trixie-latest   (images/systems/debian-base)
        └─ caaarrrlll/wine-baseimage:latest            (images/systems/wine-base)
-            └─ caaarrrlll/asa-wine:latest             (images/games/asa-docker, ARK ASA)
+            ├─ caaarrrlll/asa-wine:latest             (images/games/asa-docker, ARK ASA)
+            ├─ caaarrrlll/bo1-mp:latest               (images/games/bo1-docker, multiplayer)
+            └─ caaarrrlll/bo1-zombies:latest          (images/games/bo1-docker, zombies)
 
 fedora:44
   └─ caaarrrlll/fedora-baseimage:latest               (images/systems/fedora-base)
@@ -153,12 +164,12 @@ point releases and security fixes). GitHub pauses scheduled workflows in a
 repo with no activity for 60 days; re-enable it under Actions if so.
 
 **What gets built is decided from one list**, `.github/images.json` (folder,
-Docker Hub name, tag prefix, parent image, opt-in), by
+Docker Hub name, tag prefix, parent image, Dockerfile target, opt-in), by
 `.github/scripts/plan-builds.py` (stdlib Python; the plan is shown in every
 run's summary):
 
 - **push:** images whose folder has a changed non-`.md` file, plus every
-  image built on them, transitively (Debian → Wine and ASA; Wine → ASA). A change to the CI files themselves (the workflow,
+  image built on them, transitively (Debian → Wine and the games; Wine → the games). A change to the CI files themselves (the workflow,
   `images.json`, the planner, `.github/actions/build-image`) rebuilds every
   non-opt-in image.
 - **tag `v*` and the monthly schedule:** every non-opt-in image.

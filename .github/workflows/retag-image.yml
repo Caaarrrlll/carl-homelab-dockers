@@ -16,6 +16,8 @@ on:
         type: choice
         options:
           - asa-wine
+          - bo1-mp
+          - bo1-zombies
           - wine-baseimage
           - debian-slim-baseimage
           - fedora-baseimage

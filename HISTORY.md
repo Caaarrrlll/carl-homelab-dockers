@@ -11,6 +11,18 @@ and referenced from this file.
 
 
 
+## 2026-12-28 — Call of Duty servers added (not tested yet)
+
+- **Why:** the maintainer wants private Black Ops lobbies with friends who
+  own the game (ROADMAP 27).
+- **What:** two images, `bo1-mp` and `bo1-zombies`, built from one Dockerfile
+  in `images/games/bo1-docker` (Plutonium under Wine), each with an Unraid
+  template. CI gained an optional `target` per image in
+  `.github/images.json`, so one Dockerfile can make several images.
+- **Call of Duty 4 (2007):** template `cod4x.xml` and guide `docs/cod4x.md`
+  for CoD4x's official image. No image of ours, because it already runs
+  natively on Linux and is maintained.
+
 ## 2026-12-13 — Fluxer: fluxer-aio retired (official image in use)
 
 - **Why:** Fluxer no longer publishes the Compose bundle fluxer-aio was

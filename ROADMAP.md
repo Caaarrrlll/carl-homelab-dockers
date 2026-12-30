@@ -247,6 +247,48 @@ RAM needs (especially for several servers) decide whether a Pi is big enough.
    4. Check login, messages, uploads and voice; keep the old install stopped
       but intact as the rollback until the new one has run for a while.
 
+### 27. Call of Duty game servers (explore)
+**Status: ⏳ Black Ops 1 written, not built or tested (2026-12-28, branch
+`bo1-servers`).** Added 2026-12-27 (maintainer idea). **Call of
+Duty 4 (2007): ⏳ template and guide written, not tested** (2026-12-28). The
+other games stay 🔭 planning only.
+
+Black Ops 1 multiplayer and zombies are two images from one Dockerfile,
+`images/games/bo1-docker` (route 2 below). Next: review, build from the
+branch and test on Unraid (that folder's README, "First test").
+
+Call of Duty 4 needs no image of ours: CoD4x publishes an official one that
+runs natively on Linux (`templates/cod4x.xml`, guide `docs/cod4x.md`). Next:
+test on Unraid (that guide, "First test").
+
+**Risk: 🟢 Low** (new, separate images and templates; nothing touches the
+ASA cluster).
+
+Goal: host private lobbies of older Call of Duty games on Unraid so the
+maintainer and friends (who own the games on Steam) can play together.
+Same pattern as the ASA images: game files on a volume, settings in the
+Unraid template.
+
+Two routes, per game:
+
+1. **Official Steam dedicated server** where one exists, installed with
+   SteamCMD like ASA. Example: *Call of Duty: Black Ops III - Unranked
+   Dedicated Server* (in the Steam library tools). Check per game whether
+   it needs Wine, whether SteamCMD can download it anonymously, and which
+   ports it uses.
+2. **Plutonium** community servers (Windows, run under Wine; official Linux
+   guide exists): World at War (T4), Black Ops (T5), Black Ops II (T6),
+   MW3 2011 (IW5). Image: Wine plus the community `plutonium-updater` CLI;
+   game files copied once from a Steam install onto the volume (no SteamCMD
+   download); a free per-server key from plutonium.pw as a masked template
+   variable; a `.cfg` for map rotation, mode and password. One container per
+   mode (MP or Zombies), one UDP game port each.
+
+To check in planning for the next games: which ones the group wants; one
+image with a game variable versus one per game; whether official
+servers still exist for others (BO2); Plutonium launcher changes can
+break the image, as Wine and ASA updates can.
+
 ## Suggested order
 
 0. **Test first:** done 2026-11-18 (housekeeping items 5 + 7 closed). Item 15

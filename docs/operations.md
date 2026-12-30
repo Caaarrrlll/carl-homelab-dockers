@@ -20,10 +20,13 @@ Images in this repository:
 | Image | Used for | Its own guide |
 |---|---|---|
 | `caaarrrlll/asa-wine` | ARK: Survival Ascended servers | [`images/games/asa-docker/README.md`](../images/games/asa-docker/README.md) |
+| `caaarrrlll/bo1-mp`, `caaarrrlll/bo1-zombies` | Call of Duty: Black Ops servers (multiplayer, zombies) | [`images/games/bo1-docker/README.md`](../images/games/bo1-docker/README.md) |
 | `caaarrrlll/wine-baseimage`, `caaarrrlll/debian-slim-baseimage` | Base images (not run directly) | — |
 
 Apps that run from an upstream image have only a template here; their
-procedures are in their own guide. **Fluxer** runs from Fluxer's official
+procedures are in their own guide. **Call of Duty 4** (2007) runs from
+CoD4x's official image with `templates/cod4x.xml`: see
+[`cod4x.md`](cod4x.md). **Fluxer** runs from Fluxer's official
 image (`ghcr.io/fluxerapp/fluxer`, not built here) with
 `templates/fluxer.xml`: setup, backups, updates and rollback in
 [`fluxer.md`](fluxer.md). (The former `caaarrrlll/fluxer-aio` image was
@@ -39,7 +42,7 @@ images**). Nobody builds them on their own computer. A build happens:
 - **when a change is pushed** to the `main` branch (only the images whose
   files changed, plus the images built on top of them);
 - **monthly**, on the 2nd at 04:23 UTC: everything built on Debian is
-  rebuilt (Debian → Wine → ASA) to pick up Debian security
+  rebuilt (Debian → Wine → games) to pick up Debian security
   fixes;
 - **when started by hand** (section 2).
 
@@ -66,9 +69,9 @@ build needs.
 
 1. GitHub → **Actions** → **Build and push images** → **Run workflow**.
 2. Branch: `main`. Options:
-   - **images:** `all` (default) rebuilds Debian → Wine → ASA; or name
+   - **images:** `all` (default) rebuilds Debian → Wine → games; or name
      images, comma separated, e.g. `asa-wine`. Images built on a named one are rebuilt too (naming
-     `wine-base` also rebuilds `asa-wine`). The names are in
+     `wine-base` also rebuilds the game images). The names are in
      `.github/images.json`; the unused Fedora image builds only when named
      (`fedora-base`).
    - **dry_run:** tick it to only see which images would be built (shown in
@@ -95,6 +98,8 @@ Image-specific rules:
 - **ASA:** all ASA containers share one server install. **Stop all ASA
   containers first**, update them, then start them **one at a time**. Never
   update while a game update is pending. See the ASA README.
+- **Black Ops:** each container updates Plutonium itself on every start and
+  can be updated on its own, in any order.
 - **Fluxer:** updating is a version change in its template, with a backup
   first: see [`fluxer.md`](fluxer.md), "Updating".
 

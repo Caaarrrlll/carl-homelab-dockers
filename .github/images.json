@@ -5,6 +5,7 @@
     "image:      Docker Hub repository name (pushed under the DOCKERHUB_USERNAME account).",
     "tag_prefix: put in front of every tag (latest, previous, YYYY-MM-DD, sha-<commit>).",
     "parent:     the image in this list it is built FROM; it is rebuilt whenever the parent is.",
+    "target:     Dockerfile stage to build, when one Dockerfile makes several images (optional).",
     "opt_in:     never built by the monthly schedule, tags or 'all'; only when named or its own files change.",
     "Adding an image: one entry here, plus its name in the Retag workflow's image list."
   ],
@@ -22,6 +23,18 @@
     "asa-wine": {
       "context": "images/games/asa-docker",
       "image": "asa-wine",
+      "parent": "wine-base"
+    },
+    "bo1-mp": {
+      "context": "images/games/bo1-docker",
+      "target": "multiplayer",
+      "image": "bo1-mp",
+      "parent": "wine-base"
+    },
+    "bo1-zombies": {
+      "context": "images/games/bo1-docker",
+      "target": "zombies",
+      "image": "bo1-zombies",
       "parent": "wine-base"
     },
     "fedora-base": {

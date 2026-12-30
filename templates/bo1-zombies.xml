@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<!--
+  Bare Unraid template for caaarrrlll/bo1-zombies (images/games/bo1-docker).
+  Copy it to /boot/config/plugins/dockerMan/templates-user/ as
+  my-<Name>.xml, then add it from Docker > Add Container and fill in your own
+  paths, server key and passwords. Guide: images/games/bo1-docker/README.md
+-->
+<Container version="2">
+  <Name>BO1Zombies</Name>
+  <Repository>caaarrrlll/bo1-zombies:latest</Repository>
+  <Registry>https://hub.docker.com/r/caaarrrlll/bo1-zombies</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/Caaarrrlll/carl-homelab-dockers/issues</Support>
+  <Project>https://github.com/Caaarrrlll/carl-homelab-dockers</Project>
+  <Overview>Call of Duty: Black Ops zombies dedicated server on Plutonium (T5), running under Wine.[br][br]
+Before the first start: copy your own Black Ops install (Steam) to the Game Files path and create a server key for Black Ops at https://platform.plutonium.pw/serverkeys. The server name is set there too.[br][br]
+Plutonium is installed and updated on every start. Maps and game rules are in plutonium/storage/t5/dedicated_sp.cfg in the Data path, created on the first start.[br][br]
+Port: the host port, container port and Port setting must be the same number. Forward it (UDP) on your router. Players join through the Plutonium server browser, not by IP address.[br][br]
+Every server needs its own Data path, key and port. The Game Files can be shared by all Black Ops servers.</Overview>
+  <Category>GameServers:</Category>
+  <WebUI/>
+  <TemplateURL>https://raw.githubusercontent.com/Caaarrrlll/carl-homelab-dockers/main/templates/bo1-zombies.xml</TemplateURL>
+  <Icon/>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>Your own copy of Call of Duty: Black Ops and a free Plutonium account with a server key.</Requires>
+
+  <!-- Paths -->
+  <Config Name="Game Files" Target="/gamefiles" Default="/mnt/user/appdata/bo1-gamefiles" Mode="rw" Description="Your Black Ops install (the folder with main and zone in it). Can be shared by all Black Ops servers." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/bo1-gamefiles</Config>
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/bo1-zombies" Mode="rw" Description="Plutonium, the server config, logs and the Wine prefix. Never share it between servers." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/bo1-zombies</Config>
+
+  <!-- Port: all three numbers must be the same -->
+  <Config Name="Game Port" Target="28961" Default="28961" Mode="udp" Description="Game port (UDP). For another port, also change the container port and the Port setting." Type="Port" Display="always" Required="true" Mask="false">28961</Config>
+  <Config Name="Port" Target="PORT" Default="28961" Mode="" Description="Port the server listens on; the same number as Game Port." Type="Variable" Display="always" Required="true" Mask="false">28961</Config>
+
+  <!-- Server settings -->
+  <Config Name="Server Key" Target="SERVER_KEY" Default="" Mode="" Description="Key from https://platform.plutonium.pw/serverkeys (game: Black Ops). One per server." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+  <Config Name="Server Password" Target="SERVER_PASSWORD" Default="" Mode="" Description="Password players need to join. Letters, digits and _ . - only. Empty = the config file decides. Not confirmed yet that zombies honours it." Type="Variable" Display="always" Required="false" Mask="true"></Config>
+  <Config Name="RCON Password" Target="RCON_PASSWORD" Default="" Mode="" Description="Remote control password. RCON uses the game port, so choose a strong one. Letters, digits and _ . - only. Empty = the config file decides (default: off)." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+  <Config Name="Max Players" Target="MAX_CLIENTS" Default="4" Mode="" Description="Player limit." Type="Variable" Display="always" Required="true" Mask="false">4</Config>
+  <Config Name="Config File" Target="CONFIG_FILE" Default="dedicated_sp.cfg" Mode="" Description="Config file in plutonium/storage/t5 in the Data path." Type="Variable" Display="advanced" Required="true" Mask="false">dedicated_sp.cfg</Config>
+  <Config Name="Mod" Target="MOD" Default="" Mode="" Description="Mod to load, e.g. mods/my_mod (folder in plutonium/storage/t5). Empty = none." Type="Variable" Display="advanced" Required="false" Mask="false"></Config>
+
+  <!-- Permissions -->
+  <Config Name="UID" Target="UID" Default="99" Mode="" Description="User ID the server runs as." Type="Variable" Display="advanced-hide" Required="true" Mask="false">99</Config>
+  <Config Name="GID" Target="GID" Default="100" Mode="" Description="Group ID the server runs as." Type="Variable" Display="advanced-hide" Required="true" Mask="false">100</Config>
+  <Config Name="UMASK" Target="UMASK" Default="000" Mode="" Description="umask for files the server creates. 000 = Unraid style (folders 777, files 666)." Type="Variable" Display="advanced-hide" Required="true" Mask="false">000</Config>
+</Container>

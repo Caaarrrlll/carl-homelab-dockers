@@ -9,7 +9,7 @@ name: Build and push images
 #   manual    the images named in "images" (default: all) + everything built
 #             on them; "dry_run" only shows the plan
 # Images are built level by level (parents first: Debian, then Wine, then
-# ASA); images on the same level build in parallel. Every
+# the games); images on the same level build in parallel. Every
 # image keeps the replaced latest as :previous and is pushed as latest plus
 # YYYY-MM-DD and sha-<commit> tags (see .github/actions/build-image).
 # Rollback: the replaced images are kept as :previous (Retag image workflow).
@@ -86,6 +86,7 @@ jobs:
       - uses: ./.github/actions/build-image
         with:
           context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
           image: ${{ matrix.image }}
           tag_prefix: ${{ matrix.tag_prefix }}
           namespace: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -115,6 +116,7 @@ jobs:
       - uses: ./.github/actions/build-image
         with:
           context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
           image: ${{ matrix.image }}
           tag_prefix: ${{ matrix.tag_prefix }}
           namespace: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -146,6 +148,7 @@ jobs:
       - uses: ./.github/actions/build-image
         with:
           context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
           image: ${{ matrix.image }}
           tag_prefix: ${{ matrix.tag_prefix }}
           namespace: ${{ secrets.DOCKERHUB_USERNAME }}

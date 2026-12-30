@@ -172,6 +172,7 @@ def main():
         levels[lvl].append({
             "name": name,
             "context": img["context"],
+            "target": img.get("target", ""),
             "image": img["image"],
             "tag_prefix": img.get("tag_prefix", ""),
         })

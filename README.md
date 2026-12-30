@@ -29,6 +29,7 @@ redirects.)
 | `images/systems/fedora-base` | `caaarrrlll/fedora-baseimage:latest` | `fedora:44` |
 | `images/systems/wine-base` | `caaarrrlll/wine-baseimage:latest` | `caaarrrlll/debian-slim-baseimage:trixie-latest` |
 | `images/games/asa-docker` | `caaarrrlll/asa-wine:latest` | `caaarrrlll/wine-baseimage:latest` |
+| `images/games/bo1-docker` | `caaarrrlll/bo1-mp:latest`, `caaarrrlll/bo1-zombies:latest` | `caaarrrlll/wine-baseimage:latest` |
 
 ## Dependency chain
 
@@ -36,13 +37,15 @@ redirects.)
 debian:trixie-slim
   └─ debian-slim-baseimage
        └─ wine-baseimage
-            └─ asa-wine (ARK: Survival Ascended)
+            ├─ asa-wine (ARK: Survival Ascended)
+            ├─ bo1-mp (Call of Duty: Black Ops multiplayer)
+            └─ bo1-zombies (Call of Duty: Black Ops zombies)
 
 fedora:44
   └─ fedora-baseimage
 ```
 
-Build the Debian → Wine → ASA images in order. The Fedora image is independent.
+Build the Debian → Wine → game images in order. The Fedora image is independent.
 
 ## Build and push
 
@@ -54,7 +57,7 @@ to build the whole chain from your own bases, change those `FROM` lines.
 CI is `.github/workflows/build-images.yml`; the images it knows are listed in
 `.github/images.json`. On a push it rebuilds only the affected images and
 everything built on them, in dependency order: a Debian change rebuilds
-debian → wine → asa, a Wine change rebuilds wine → asa, and a Fedora change
+debian → wine → games, a Wine change rebuilds wine → games, and a Fedora change
 rebuilds Fedora only. Tag pushes and a **monthly scheduled run** (2nd of each month,
 for Debian updates) rebuild everything except Fedora. A manual run builds
 the images you name (default `all`) plus everything built on them; tick
@@ -76,7 +79,8 @@ the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets.
 - `scripts/` — build/push helpers, plus `unraid-readonly.sh` (allowlist for
   a temporary read-only SSH key on the Unraid host).
 - `docs/` — [`operations.md`](docs/operations.md) (setup / update / rollback
-  procedures), [`fluxer.md`](docs/fluxer.md) (Fluxer's official image:
+  procedures), [`cod4x.md`](docs/cod4x.md) (Call of Duty 4 server on CoD4x's
+  official image), [`fluxer.md`](docs/fluxer.md) (Fluxer's official image:
   setup, backups, updates, rollback),
   [`shared-postgres.md`](docs/shared-postgres.md) (an app on a Postgres
   server shared with other apps, moving it),
@@ -85,7 +89,9 @@ the `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` repository secrets.
   server), `history/`.
 - `templates/` — bare Unraid Docker templates to copy into
   `/boot/config/plugins/dockerMan/templates-user/` and fill in: `asa-wine.xml`
-  (this repo's ASA image), `fluxer.xml` (Fluxer's official image, guide in
+  (this repo's ASA image), `bo1-mp.xml` and `bo1-zombies.xml` (this repo's
+  Black Ops images), `cod4x.xml` (Call of Duty 4 server, CoD4x's official
+  image, guide in [`docs/cod4x.md`](docs/cod4x.md)), `fluxer.xml` (Fluxer's official image, guide in
   [`docs/fluxer.md`](docs/fluxer.md)),
   `caddy.xml` (Caddy with the Cloudflare DNS module, upstream image) and
   `note-taker.xml` (Note Taker web server; a copy of the template in the

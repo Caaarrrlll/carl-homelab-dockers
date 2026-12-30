@@ -1,0 +1,43 @@
+<?xml version="1.0"?>
+<!--
+  Bare Unraid template for a Call of Duty 4: Modern Warfare (2007) server,
+  using CoD4x's official image (alexandercurl/cod4x-server). Copy it to
+  /boot/config/plugins/dockerMan/templates-user/ as my-cod4x.xml, then add it
+  from Docker > Add Container. Guide: docs/cod4x.md in this repository.
+-->
+<Container version="2">
+  <Name>cod4x</Name>
+  <Repository>alexandercurl/cod4x-server:2026-12</Repository>
+  <Registry>https://hub.docker.com/r/alexandercurl/cod4x-server</Registry>
+  <Network>bridge</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/callofduty4x/CoD4x_Server/issues</Support>
+  <Project>https://github.com/callofduty4x/CoD4x_Server</Project>
+  <Overview>Call of Duty 4: Modern Warfare (2007) multiplayer server on CoD4x, running natively on Linux from CoD4x's official image.[br][br]
+Before the first start: copy main/*.iwd and the whole zone folder from your own copy of the game to the Main and Zone paths, create the Home folder, and give all three to user 1000 (chown -R 1000:1000). Without the game files the container logs an error and restarts in a loop.[br][br]
+Server name, passwords, maps and voting are in server.cfg in the Main path, created on the first start. The port and player limit are in Post Arguments (advanced view).[br][br]
+Port: the host ports, container ports and net_port in Post Arguments must all be the same number.[br][br]
+Updates: change the version tag in Repository.</Overview>
+  <Category>GameServers:</Category>
+  <WebUI/>
+  <TemplateURL>https://raw.githubusercontent.com/Caaarrrlll/carl-homelab-dockers/main/templates/cod4x.xml</TemplateURL>
+  <Icon/>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <PostArgs>+set net_port 28962 +set sv_maxclients 18 +exec server.cfg +map_rotate</PostArgs>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires>Your own copy of Call of Duty 4: Modern Warfare (2007), and folders owned by 1000:1000.</Requires>
+
+  <!-- Paths: all three must be owned by 1000:1000 -->
+  <Config Name="Main" Target="/home/user/cod4/main" Default="/mnt/user/appdata/cod4x/main" Mode="rw" Description="The game's main/*.iwd files, plus server.cfg. CoD4x adds its own files here, so use a copy of the game." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/cod4x/main</Config>
+  <Config Name="Zone" Target="/home/user/cod4/zone" Default="/mnt/user/appdata/cod4x/zone" Mode="rw" Description="The game's whole zone folder. CoD4x adds its own file here." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/cod4x/zone</Config>
+  <Config Name="Home" Target="/home/user/.callofduty4" Default="/mnt/user/appdata/cod4x/home" Mode="rw" Description="Files the server writes, such as logs." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/cod4x/home</Config>
+
+  <!-- Ports: same number as net_port in Post Arguments -->
+  <Config Name="Game Port (UDP)" Target="28962" Default="28962" Mode="udp" Description="Game port. Forward it on your router for players outside your network. For another port, also change the container port and net_port in Post Arguments." Type="Port" Display="always" Required="true" Mask="false">28962</Config>
+  <Config Name="Game Port (TCP)" Target="28962" Default="28962" Mode="tcp" Description="Same number as the UDP port; CoD4x's own examples map both." Type="Port" Display="always" Required="true" Mask="false">28962</Config>
+</Container>
